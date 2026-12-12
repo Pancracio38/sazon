@@ -17,15 +17,17 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d1719,#f3eef0);--soft:light-dark(#6e6468,#a99ea3);
---line:light-dark(#ebe5e7,#2f282c);--card:light-dark(#f7f4f5,#1e191c);
---brand:light-dark(#4a1c3e,#d9adcb);--band:light-dark(#4a1c3e,#2a1325);
---pri:light-dark(#4a1c3e,#d9adcb);--onpri:light-dark(#ffffff,#1d1719);
+--bg:#ffffff;--ink:#1d1719;--soft:#6e6468;--line:#ebe5e7;--card:#f7f4f5;
+--brand:#4a1c3e;--band:#4a1c3e;--pri:#4a1c3e;--onpri:#ffffff;
 --gold:#c9952f;--serif:"DM Serif Display",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141113;--ink:#f3eef0;--soft:#a99ea3;--line:#2f282c;--card:#1e191c;--brand:#d9adcb;--band:#2a1325;--pri:#d9adcb;--onpri:#1d1719}}
+:root[data-theme=dark]{--bg:#141113;--ink:#f3eef0;--soft:#a99ea3;--line:#2f282c;--card:#1e191c;--brand:#d9adcb;--band:#2a1325;--pri:#d9adcb;--onpri:#1d1719}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -33,7 +35,8 @@ h1,h2,h3{line-height:1.08;margin:0;font-weight:400}
 .wrap{max-width:720px;margin:0 auto;padding:0 18px}
 header{background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 40px}
 header .wrap{position:relative}
-.hinst{position:absolute;right:18px;top:2px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600;font-size:14px}
+.hbtns{position:absolute;right:18px;top:2px;display:flex;gap:8px}
+.hinst{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600;font-size:14px}
 .inst{margin-top:20px}
 .inst b{font-family:var(--serif);font-weight:400;font-size:22px}
 header h1{font-family:var(--serif);font-size:38px;letter-spacing:.3px}
@@ -64,6 +67,10 @@ h2{font-family:var(--serif);font-size:26px;margin:30px 0 14px}
 .pref::before{content:"";width:14px;height:14px;margin-right:8px;flex:none;border-radius:50%;border:2px solid currentColor;box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 7px currentColor;opacity:.8}
 .pref.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 .pref.on::before{box-shadow:inset 0 0 0 2px var(--pri),inset 0 0 0 7px currentColor}
+.opcion{display:grid;gap:2px;width:100%;text-align:start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);margin-top:10px}
+.opcion b{font-family:var(--serif);font-weight:400;font-size:21px}
+.opcion span{font-size:14px;color:var(--soft)}
+.opcion[aria-pressed=true]{border:2px solid var(--brand);background:var(--card)}
 .pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pchips button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:15px;font-weight:500}
 .pchips button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
@@ -119,7 +126,7 @@ nav a[aria-current=page]{color:var(--brand);font-weight:600}
 .fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));min-height:52px;padding:0 20px;border-radius:16px;border:0;background:var(--pri);color:var(--onpri);font-weight:600;font-size:16px;box-shadow:0 8px 24px rgba(40,10,30,.25);z-index:6}
 .sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(15,8,12,.5)}
 .sheet.on{display:block}
-.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
 .panel h2{margin-top:6px;font-size:30px}
 .close{float:right;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px;color:var(--soft)}
 label,.lbl{display:block;font-weight:600;margin:16px 0 6px;font-size:14px;color:var(--soft)}
@@ -159,7 +166,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
 <body>
 <header><div class="wrap">
   <h1>Sazón</h1>
-  <button class="hinst" id="instBtn" data-instalar hidden>Instalar app</button>
+  <div class="hbtns"><button class="hinst" id="instBtn" data-instalar hidden>Instalar app</button><button class="hinst" data-ajustes aria-label="Ajustes" style="padding:0 10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <p id="hoyTxt">¿Qué cocinamos hoy?</p>
   <div class="sync" id="sync">Guardando en este equipo</div>
 </div></header>
@@ -168,7 +175,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
   <div class="radar"><div class="wrap"><div class="box">
     <div class="top"><span>Tu radar de aventura</span><b id="rA">1.0</b></div>
     <div class="meter"><i id="rBar" style="width:33%"></i></div>
-    <div class="scale"><span>Limeña</span><span>Regiones</span><span>Latino</span><span>Del mundo</span></div>
+    <div class="scale" id="scale"><span>Limeña</span><span>Regiones</span><span>Latino</span><span>Del mundo</span></div>
     <p id="rTxt"></p>
   </div></div></div>
   <div class="wrap">
@@ -223,8 +230,35 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tBtn" hidden>Deshacer</button></div>
 
 <script src="recetas.js"></script>
+<script src="recetas_eu.js"></script>
 <script>
 {
+/* ---------- Orientación de cocina ----------
+ 'pe' = peruana (Lima), 'eu' = europea (Extremadura con combinaciones colombianas).
+ Quien ya usaba la app sigue en 'pe' sin que se le pregunte; solo una instalación nueva elige. */
+let PERFIL=null,askPerfil=false;
+try{PERFIL=localStorage.getItem('sazon.perfil')}catch(e){}
+if(PERFIL!=='pe'&&PERFIL!=='eu'){
+  let old=false;try{for(let i=0;i<localStorage.length;i++)if(/^sazon\./.test(localStorage.key(i)))old=true}catch(e){}
+  if(old||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true){PERFIL='pe';try{localStorage.setItem('sazon.perfil','pe')}catch(e){}}
+  else{PERFIL='pe';askPerfil=true}
+}
+const EU=PERFIL==='eu';
+const CASA=EU?'extremeña':'limeña';
+const LUGAR=EU?'Extremadura (España)':'Lima';
+const DIST_TXT=EU?'0 si es comida extremeña o española casera, o fusión extremeño-colombiana; 1 si es de otra región de España o colombiana típica; 2 si es de otra cocina europea o latinoamericana (incluida la peruana); 3 si es de una cocina lejana como la china, japonesa, india o de Medio Oriente'
+  :'0 si es comida limeña o criolla, chifa o nikkei habitual en Lima; 1 si es un plato típico de otra región del Perú; 2 si es latinoamericano, italiano, fast food o fusión cercana; 3 si es de una cocina lejana como la japonesa, tailandesa, india o de Medio Oriente';
+const EUROPA=/italiana|francesa|griega|hungara|húngara|alemana|portuguesa|estadounidense|argentina|chilena|mexicana|cubana|venezolana|ecuatoriana|boliviana|brasileña|brasilena/i;
+// Distancia de cada plato vista desde Extremadura (para los platos que no la traen)
+function deOf(x){
+  if(typeof x.de==='number')return x.de;
+  if(x.d<=1)return /chifa|nikkei/i.test(x.c)?3:2;
+  if(/colombian/i.test(x.c))return 1;
+  if(/español|espanol|española|espanola/i.test(x.c))return /tortilla de patatas/i.test(x.n)?0:1;
+  if(EUROPA.test(x.c))return 2;
+  return 3;
+}
+
 /* ---------- Recetario base ----------
  d = distancia de la cocina casera peruana: 0 casero peruano, 1 peruano regional/menos frecuente, 2 latino o fusión cercana, 3 del mundo */
 const RAW=[
@@ -279,8 +313,11 @@ const RAW=[
 ['gyozas','Gyozas de cerdo','Japonesa',3,'cerdo','frito',60,4,2,'30 masas de wantán redondas|300 g de cerdo molido|2 tazas de col picada fina|2 cebollas chinas|1 cda de kion rallado|2 dientes de ajo|1 cda de sillao|1 cdita de aceite de ajonjolí|Sillao, vinagre y ají para la salsa','Sala la col 10 minutos y exprímela.|Mézclala con el cerdo, cebolla china, kion, ajo, sillao y ajonjolí.|Rellena las masas y ciérralas con pliegues.|Dóralas en sartén 2 minutos, añade ¼ taza de agua, tapa y cocina al vapor 5 minutos.|Sirve con la salsa.','']
 ];
 const CAT=RAW.map(r=>({id:r[0],n:r[1],c:r[2],d:r[3],p:r[4],m:r[5],t:r[6],porc:r[7],dif:r[8],ing:r[9].split('|'),pasos:r[10].split('|'),tip:r[11]}))
-  .concat((window.RECETAS_EXTRA||[]).filter(x=>x&&x.id&&Array.isArray(x.ing)&&Array.isArray(x.pasos)));
-const DL=['Limeña','Peruana de regiones','Latina o fusión','Del mundo'];
+  .concat((window.RECETAS_EXTRA||[]).filter(x=>x&&x.id&&Array.isArray(x.ing)&&Array.isArray(x.pasos)))
+  .concat(EU?(window.RECETAS_EU||[]).filter(x=>x&&x.id&&Array.isArray(x.ing)&&Array.isArray(x.pasos)):[])
+  .map(x=>EU?{...x,d:deOf(x)}:x);
+const dlow=d=>{const t=DL[d]||'';return EU?t.replace(/^\w/,c=>c.toLowerCase()).replace(/^extremeña$/,'extremeña'):t.toLowerCase()};
+const DL=EU?['Extremeña','España y Colombia','Europa y Latinoamérica','Del mundo']:['Limeña','Peruana de regiones','Latina o fusión','Del mundo'];
 const PROTS=['pollo','res','cerdo','pescado','mariscos','huevo','vegetariano','cuy','otro'];
 const DIF=['','Fácil','Media','Retadora'];
 
@@ -348,6 +385,7 @@ async function connect(){
 
 /* ---------- catálogo y coincidencias ---------- */
 const pool=()=>CAT.concat(st.recs);
+const md=m=>{const x=m.dish&&CAT.find(c=>c.id===m.dish);return x?x.d:(m.d||0)};
 const byId=id=>pool().find(x=>x.id===id);
 function match(name){
   const k=norm(name);if(!k)return null;
@@ -371,14 +409,14 @@ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
  cuánto pruebas cosas nuevas y si los platos lejanos te gustaron. De ahí sale hasta dónde conviene recomendar. */
 function radar(){
   const ms=st.meals.filter(m=>ago(m.fecha)<=45&&ago(m.fecha)>=0);
-  if(ms.length<4)return{A:1,note:'Aún tengo pocos datos. Empiezo con cocina limeña y algún plato de regiones; anota tus comidas y el radar se ajusta.'};
-  let sw=0,sd=0;for(const m of ms){const w=.5**(ago(m.fecha)/14);sw+=w;sd+=w*(m.d||0)}
+  if(ms.length<4)return{A:1,note:(EU?'Aún tengo pocos datos. Empiezo con cocina extremeña y toques colombianos; anota tus comidas y el radar se ajusta.':'Aún tengo pocos datos. Empiezo con cocina limeña y algún plato de regiones; anota tus comidas y el radar se ajusta.')};
+  let sw=0,sd=0;for(const m of ms){const w=.5**(ago(m.fecha)/14);sw+=w;sd+=w*md(m)}
   const mean=sd/sw;
   const h=history();
   const last30=ms.filter(m=>ago(m.fecha)<=30);
   const nuevos=last30.filter(m=>h[keyOf(m)].first===ago(m.fecha)&&h[keyOf(m)].n>=1&&h[keyOf(m)].first<=30).length;
   const newRate=last30.length?Math.min(1,nuevos/last30.length):0;
-  const farR=ms.filter(m=>(m.d||0)>=2&&m.r).map(m=>m.r);
+  const farR=ms.filter(m=>md(m)>=2&&m.r).map(m=>m.r);
   const far=farR.length>=2?avg(farR):null;
   const span=Math.max(...ms.map(m=>ago(m.fecha)));
   const cover=clamp(span/40,0,1)*clamp(ms.length/15,0,1);
@@ -387,8 +425,8 @@ function radar(){
   else if(far!==null&&far<=2.5){adj=-.5;extra=' Los platos lejanos no te convencieron mucho, así que bajo un poco la apuesta.'}
   const A=clamp(mean+.6+adj+(newRate-.4)*.9*cover,.8,3);
   let note;
-  if(A<1.3)note='Tu mesa es sobre todo criolla limeña. Te propongo pasos cortos: platos de otras regiones del Perú antes de saltar lejos.';
-  else if(A<2)note='Ya sales de lo de siempre. Puedes asomarte a cocinas latinas cercanas, con sabores que se parecen a los nuestros.';
+  if(A<1.3)note=EU?'Tu mesa es sobre todo extremeña. Te propongo pasos cortos: platos de otras regiones de España y de Colombia antes de saltar lejos.':'Tu mesa es sobre todo criolla limeña. Te propongo pasos cortos: platos de otras regiones del Perú antes de saltar lejos.';
+  else if(A<2)note=EU?'Ya sales de lo de siempre. Puedes asomarte a otras cocinas de Europa y Latinoamérica.':'Ya sales de lo de siempre. Puedes asomarte a cocinas latinas cercanas, con sabores que se parecen a los nuestros.';
   else if(A<2.6)note='Te animas a salir de la línea con frecuencia: empiezan a aparecer platos del mundo.';
   else note='Modo explorador: cualquier cocina está sobre la mesa.';
   return{A,note:note+extra,mean,newRate};
@@ -399,8 +437,8 @@ function radar(){
  elegidos para los días previos, para no repetir ni el plato ni lo principal seguido. */
 const shuf={0:0,1:0,2:0},open={1:false,2:false};
 /* Preferencias por día: vacías = automático. Se guardan por fecha, así lo elegido para mañana sigue valiendo cuando mañana sea hoy. */
-const PREFS=[['ligero','Ligero, que caiga suave'],['rapido','Rápido, sin preparar desde antes'],['economico','Económico'],['sinpicante','Sin picante'],['sincarne','Sin carne'],['mar','Pescado o mariscos'],['sopa','Sopa o caldo'],['chifa','Chifa o nikkei'],['fresco','Algo fresco'],['contundente','Contundente, que llene'],['sencillo','Sencillo, pocos ingredientes'],['elaborado','Elaborado, para lucirse'],['horno','Al horno'],['familia','Para muchas personas'],['conocido','Algo que ya conozco'],['nuevo','Algo nuevo']];
-const PREF_X={conocido:['nuevo'],nuevo:['conocido'],sincarne:['mar'],mar:['sincarne'],ligero:['contundente'],contundente:['ligero'],sencillo:['elaborado'],elaborado:['sencillo','rapido'],rapido:['elaborado']};
+const PREFS=[['dieta','Dietético, bajo en calorías'],['ligero','Ligero, que caiga suave'],['rapido','Rápido, sin preparar desde antes'],['economico','Económico'],['sinpicante','Sin picante'],['sincarne','Sin carne'],['mar','Pescado o mariscos'],['sopa','Sopa o caldo'],['chifa','Chifa o nikkei'],['fresco','Algo fresco'],['contundente','Contundente, que llene'],['sencillo','Sencillo, pocos ingredientes'],['elaborado','Elaborado, para lucirse'],['horno','Al horno'],['familia','Para muchas personas'],['conocido','Algo que ya conozco'],['nuevo','Algo nuevo']];
+const PREF_X={conocido:['nuevo'],nuevo:['conocido'],sincarne:['mar'],mar:['sincarne'],dieta:['contundente'],ligero:['contundente'],contundente:['ligero','dieta'],sencillo:['elaborado'],elaborado:['sencillo','rapido'],rapido:['elaborado']};
 let prefs={};try{prefs=JSON.parse(localStorage.getItem('sazon.prefs')||'{}')}catch(e){}
 const prefsOf=td=>prefs[td]||[];
 function savePrefs(){for(const k in prefs)if(k<today()||!prefs[k].length)delete prefs[k];try{localStorage.setItem('sazon.prefs',JSON.stringify(prefs))}catch(e){}}
@@ -408,6 +446,7 @@ const prefLbl=td=>{const ps=prefsOf(td);return ps.length?ps.map(k=>PREFS.find(x=
 const TXT=new Map();const txtOf=x=>{let t=TXT.get(x.id);if(!t){t=norm(x.n+' '+x.ing.join(' '));TXT.set(x.id,t)}return t};
 const HEAVY=/chicharron|panceta|tocino|crema|mantequilla|queso|leche evaporada|frita|frito|manteca|chorizo|salchicha|mondongo|patita|bechamel|mayonesa/;
 const PRICY=/langostin|camaron|lomo|salmon|pulpo|pato|cordero|cabrito|concha|pecana|paiche|lenguado|corvina|mero|picanha|osobuco|asado de tira|nuez|nueces/;
+const VERDE=/verdura|espinaca|zanahoria|zapallo|calabac|brocoli|ensalada|tomate|quinua|lenteja|garbanzo|vainita|judias verdes|acelga|pepino|lechuga|esparrago|berenjena/;
 const HOT=/rocoto|aji limo|\bchiles?\b|curry|gochujang|picante|charapita|guajillo|chipotle|jalapeno|sriracha/;
 // Ajuste del puntaje según preferencias; null = el plato no cumple y se descarta.
 function prefAdj(x,ps,emerg){
@@ -428,6 +467,7 @@ function prefAdj(x,ps,emerg){
     else if(k==='elaborado'){if(x.dif===1)return null;if(x.dif===3)a+=1.2;if(x.t>=75)a+=.6}
     else if(k==='horno'){if(x.m!=='horno')return null}
     else if(k==='familia'){if(x.porc>=6)a+=1.5;else if(x.porc<=3)a-=1}
+    else if(k==='dieta'){if(x.m==='frito')return null;if(HEAVY.test(t))a-=2;if(['vapor','plancha','crudo','frío','sopa'].includes(x.m))a+=1;if(VERDE.test(t))a+=.8;if(['pasta','arroz'].includes(x.m))a-=.5;if(['pescado','vegetariano','pollo'].includes(x.p))a+=.5;if(x.p==='cerdo')a-=1}
   }
   return a;
 }
@@ -463,15 +503,15 @@ function recFor(off,virt,used){
   // 1. Un clásico conocido que hace tiempo no comes
   let a=pick(scored.filter(o=>o.e&&o.e.last>=0&&o.x.d<=Math.max(1,Math.round(A))),o=>o.s+Math.min(o.days,60)/12+(o.ra||3)/2);
   if(a)out.push({o:a,lbl:'Un clásico que extrañas',why:'Lo comiste hace '+a.e.last+' días'+(a.ra>=4?' y le pusiste '+a.ra.toFixed(0)+' estrellas.':'.')+long(a.x)});
-  else{a=pick(scored.filter(o=>o.x.d===0),o=>o.s);if(a)out.push({o:a,lbl:'Un clásico de casa',why:'Un básico de la cocina limeña.'+long(a.x)})}
+  else{a=pick(scored.filter(o=>o.x.d===0),o=>o.s);if(a)out.push({o:a,lbl:'Un clásico de casa',why:'Un básico de la cocina '+CASA+'.'+long(a.x)})}
   // 2. Nuevo, pero cerca de lo que conoces
   const b=pick(scored.filter(o=>!o.e&&o.x.d<=1),o=>o.s+(o.x.d===1&&A>=1?.6:0));
-  if(b)out.push({o:b,lbl:'Algo nuevo, cerca de casa',why:'Nunca lo has anotado'+(prev&&prev.p&&prev.p!==b.x.p?'; cambia el '+prev.p+' del día anterior por '+b.x.p+'.':'. '+b.x.c+', '+DL[b.x.d].toLowerCase()+'.')+long(b.x)});
+  if(b)out.push({o:b,lbl:'Algo nuevo, cerca de casa',why:'Nunca lo has anotado'+(prev&&prev.p&&prev.p!==b.x.p?'; cambia el '+prev.p+' del día anterior por '+b.x.p+'.':'. '+b.x.c+', '+dlow(b.x.d)+'.')+long(b.x)});
   // 3. El salto: tan lejos como tu radar lo permite
   const c=pick(scored.filter(o=>!o.e&&o.x.d>=1),o=>o.s-Math.abs(o.x.d-A)*1.4-Math.max(0,o.x.d-A-.3)*3);
-  if(c){const far=c.x.d>=2;out.push({o:c,lbl:far?'Un paso más allá':'Para salir de la rutina',why:(far?'Cocina '+c.x.c.toLowerCase()+': ':c.x.c+', '+DL[c.x.d].toLowerCase()+': ')+'encaja con tu radar de '+A.toFixed(1)+'.'+long(c.x)})}
+  if(c){const far=c.x.d>=2;out.push({o:c,lbl:far?'Un paso más allá':'Para salir de la rutina',why:(far?'Cocina '+c.x.c.toLowerCase()+': ':c.x.c+', '+dlow(c.x.d)+': ')+'encaja con tu radar de '+A.toFixed(1)+'.'+long(c.x)})}
   // Si las preferencias dejaron huecos, completa con lo mejor que sí cumple
-  while(out.length<3){const f=pick(scored,o=>o.s);if(!f)break;out.push({o:f,lbl:ps.length?'Va con tus preferencias':'Otra buena opción',why:f.x.c+', '+DL[f.x.d].toLowerCase()+'.'+long(f.x)})}
+  while(out.length<3){const f=pick(scored,o=>o.s);if(!f)break;out.push({o:f,lbl:ps.length?'Va con tus preferencias':'Otra buena opción',why:f.x.c+', '+dlow(f.x.d)+'.'+long(f.x)})}
   return out;
 }
 const PREP=/remoj|marin|toda la noche|día anterior|12 h|víspera/i;
@@ -533,14 +573,14 @@ function prefSheet(off){
   openSheet(`<h2>Preferencias para ${['hoy','mañana','pasado mañana'][off]}</h2><p class="muted">Normalmente recomiendo en automático. Elige cómo quieres que sea el plato de ese día; puedes marcar varias.</p><div class="pchips">${PREFS.map(([k,l])=>`<button type="button" data-pk="${k}" aria-pressed="${ps.includes(k)}">${l}</button>`).join('')}</div><div class="row" style="margin-top:20px"><button class="btn fill" data-pok>Listo</button><button class="btn" data-pauto>Volver a automático</button></div>`);
 }
 function itemHTML(m){
-  return `<div class="item"><div class="t"><b>${esc(m.nombre)}</b><span>${esc(m.p||'')} · ${esc(DL[m.d||0])}${m.r?' · '+'★'.repeat(m.r):''}${m.nota?' · '+esc(m.nota):''}</span></div><button class="x" data-edit="${esc(m.id)}" aria-label="Editar">✎</button><button class="x" data-del="${esc(m.id)}" aria-label="Borrar">×</button></div>`;
+  return `<div class="item"><div class="t"><b>${esc(m.nombre)}</b><span>${esc(m.p||'')} · ${esc(DL[md(m)])}${m.r?' · '+'★'.repeat(m.r):''}${m.nota?' · '+esc(m.nota):''}</span></div><button class="x" data-edit="${esc(m.id)}" aria-label="Editar">✎</button><button class="x" data-del="${esc(m.id)}" aria-label="Borrar">×</button></div>`;
 }
 function renderDiario(){
   const l30=st.meals.filter(m=>ago(m.fecha)<=30&&ago(m.fecha)>=0);
   const cnt={};for(const m of l30){const k=m.nombre;cnt[k]=(cnt[k]||0)+1}
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-  const nuevos=l30.filter(m=>(m.d||0)>=1).length;
-  $('#stats').innerHTML=[[l30.length,'días anotados'],[Object.keys(cnt).length,'platos distintos'],[nuevos,'fuera de lo limeño']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const nuevos=l30.filter(m=>md(m)>=1).length;
+  $('#stats').innerHTML=[[l30.length,'días anotados'],[Object.keys(cnt).length,'platos distintos'],[nuevos,'fuera de lo '+(EU?'extremeño':'limeño')]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   const pc={};for(const m of l30){pc[m.p||'otro']=(pc[m.p||'otro']||0)+1}
   const mx=Math.max(1,...Object.values(pc));
   $('#protBars').innerHTML=Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><span>${v}</span></div>`).join('');
@@ -549,7 +589,7 @@ function renderDiario(){
   $('#diario').innerHTML=days.length?days.slice(0,diasMax).map(d=>`<div class="day">${esc(fmtDay(d))}</div><div class="list">${st.meals.filter(m=>m.fecha===d).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(itemHTML).join('')}</div>`).join(''):'<div class="empty">Tu diario está vacío. Anota lo que comiste hoy y las recomendaciones empezarán a aprender de ti.</div>';
   $('#mas').hidden=days.length<=diasMax;
 }
-const FILT=[['todas','Todas'],['peru','Peruanas'],['mundo','Del mundo'],['rapidas','Rápidas'],['mias','Pedidas a Claude']];
+const FILT=[['todas','Todas'],['peru',EU?'Cercanas':'Peruanas'],['mundo','Del mundo'],['rapidas','Rápidas'],['mias','Pedidas a Claude']];
 function renderRecetas(){
   $('#chips').innerHTML=FILT.filter(([k])=>k!=='mias'||st.recs.length).map(([k,l])=>`<button data-f="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('');
   const q=norm($('#q').value);
@@ -630,11 +670,14 @@ const KD=[[1,'arequipen cusquen nortena norteno cuy juane tacacho ocopa chupe ro
 [3,'sushi ramen curry thai kimchi falafel hummus shawarma kebab gyoza teriyaki tikka masala bibimbap pho dumpling shakshuka moussaka bulgogi katsu udon yakisoba pad'],
 [2,'taco burrito quesadilla enchilada nacho arepa empanada pizza lasana pasta spaghetti espagueti carbonara risotto hamburguesa feijoada moqueca chimichurri choripan paella alfredo milanesa fajita cesar gnocchi noqui ravioli canelon fettuccine']];
 function has(k,words){const t=' '+k+' ';return words.split(' ').some(w=>t.includes(' '+w))}
+const KD_EU=[[3,'sushi ramen curry thai kimchi falafel hummus shawarma kebab gyoza teriyaki tikka masala bibimbap pho dumpling bulgogi katsu udon yakisoba pad chaufa wantan chifa'],
+[2,'ceviche cebiche saltado causa anticucho juane tacacho tacu pizza lasana pasta spaghetti espagueti carbonara risotto taco burrito quesadilla enchilada hamburguesa moussaka gulash schnitzel crepe quiche ratatouille feijoada moqueca empanada'],
+[1,'arepa sancocho hogao patacon bandeja ajiaco posta sobrebarriga mote changua lechona paella fabada pulpo marmitako callos fideua pisto salmorejo cachopo escalivada gallego madrileno']];
 function detect(name){
   const k=norm(name);
   let p=null;for(const [v,w] of KP)if(has(k,w)){p=v;break}
   if(k.includes('cau cau'))p='res';
-  let d=0;for(const [v,w] of KD)if(has(k,w)){d=v;break}
+  let d=0;for(const [v,w] of (EU?KD_EU:KD))if(has(k,w)){d=v;break}
   return{p:p||'pollo',d,sure:!!p};
 }
 let stars=0,fDate='',manual=false,editId=null;
@@ -704,12 +747,12 @@ function paintSeg(){
 async function classify(it){
   if(!sample)return;
   try{
-    const r=await sample.json(`Clasifica este plato que alguien comió en Lima, Perú: "${it.nombre}".
-Responde SOLO un objeto JSON: {"principal": uno de ${JSON.stringify(PROTS)} (el ingrediente principal; "vegetariano" si no lleva carne, pescado ni huevo como protagonista), "distancia": 0 si es comida limeña o criolla, chifa o nikkei habitual en Lima; 1 si es un plato típico de otra región del Perú; 2 si es latinoamericano, italiano, fast food o fusión cercana; 3 si es de una cocina lejana como la japonesa, tailandesa, india o de Medio Oriente}`,{modelTier:'quick'});
+    const r=await sample.json(`Clasifica este plato que alguien comió en ${LUGAR}: "${it.nombre}".
+Responde SOLO un objeto JSON: {"principal": uno de ${JSON.stringify(PROTS)} (el ingrediente principal; "vegetariano" si no lleva carne, pescado ni huevo como protagonista), "distancia": ${DIST_TXT}}`,{modelTier:'quick'});
     const cur=st.meals.find(x=>x.id===it.id);if(!cur||!r)return;
     const d=Math.round(Number(r.distancia));
     const o={...cur,p:PROTS.includes(r.principal)?r.principal:cur.p,d:Number.isFinite(d)?clamp(d,0,3):cur.d};delete o._s;
-    if(o.p!==cur.p||o.d!==cur.d){put('meals',o);toast(it.nombre+': '+o.p+' · '+DL[o.d].toLowerCase())}
+    if(o.p!==cur.p||o.d!==cur.d){put('meals',o);toast(it.nombre+': '+o.p+' · '+dlow(o.d))}
   }catch(e){}
 }
 function paintStars(){document.querySelectorAll('#stars button').forEach(b=>b.classList.toggle('on',Number(b.dataset.s)<=stars))}
@@ -722,17 +765,17 @@ async function askClaude(){
   if(known&&!$('#askNote').value.trim()){showRecipe(known.id);return}
   if(!sample){
     const note=$('#askNote').value.trim();
-    const t='Dame una buena receta casera de "'+dish+'"'+(note?' ('+note+')':'')+', con ingredientes que se consigan en Lima, cantidades exactas, pasos numerados con tiempos y un consejo final.';
+    const t='Dame una buena receta casera de "'+dish+'"'+(note?' ('+note+')':'')+', con ingredientes que se consigan en '+LUGAR+', cantidades exactas, pasos numerados con tiempos y un consejo final.';
     const ok=()=>{$('#askMsg').innerHTML='Pedido copiado. Abre Claude, pégalo y envíalo. <a href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a>'};
     try{await navigator.clipboard.writeText(t);ok()}catch(e){$('#askMsg').textContent='Copia este pedido en Claude: '+t}
     return;
   }
   busy=true;const btn=$('#askBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Preparando la receta…';$('#askMsg').textContent='';
-  const prompt=`Eres un cocinero experto en cocina limeña, peruana y del mundo, que escribe recetas caseras confiables para alguien que cocina en Lima.
+  const prompt=`Eres un cocinero experto en cocina ${EU?'extremeña, española, colombiana':'limeña, peruana'} y del mundo, que escribe recetas caseras confiables para alguien que cocina en ${LUGAR}.
 Escribe una buena receta de: "${dish}".${$('#askNote').value.trim()?' Pedido adicional: "'+$('#askNote').value.trim()+'".':''}
-Usa ingredientes que se consigan en Lima; si alguno es difícil de encontrar, sugiere un reemplazo peruano dentro del mismo texto del ingrediente. Cantidades en gramos, tazas y cucharadas. Pasos claros y concretos, con tiempos y temperaturas.
+Usa ingredientes que se consigan en ${LUGAR}; si alguno es difícil de encontrar, sugiere un reemplazo local dentro del mismo texto del ingrediente. Cantidades en gramos, tazas y cucharadas. Pasos claros y concretos, con tiempos y temperaturas.
 Responde SOLO con un objeto JSON con estas claves:
-{"nombre": string, "cocina": origen corto (ej. "Arequipa", "Mexicana", "Japonesa"), "distancia": 0 si es comida limeña o criolla, chifa o nikkei habitual en Lima, 1 si es un plato típico de otra región del Perú, 2 si es latinoamericano o fusión cercana, 3 si es de una cocina lejana, "principal": uno de ${JSON.stringify(PROTS)}, "metodo": una palabra (guiso, salteado, frito, horno, sopa, crudo, arroz, pasta, parrilla, frío, vapor, plancha), "tiempo": minutos totales (número), "porciones": número, "dificultad": 1, 2 o 3, "ingredientes": [strings con cantidad], "pasos": [strings], "consejo": string corto}
+{"nombre": string, "cocina": origen corto (ej. "Arequipa", "Mexicana", "Japonesa"), "distancia": ${DIST_TXT}, "principal": uno de ${JSON.stringify(PROTS)}, "metodo": una palabra (guiso, salteado, frito, horno, sopa, crudo, arroz, pasta, parrilla, frío, vapor, plancha), "tiempo": minutos totales (número), "porciones": número, "dificultad": 1, 2 o 3, "ingredientes": [strings con cantidad], "pasos": [strings], "consejo": string corto}
 Si lo pedido no es un plato de comida, devuelve {"error": "explicación breve"}.`;
   try{
     const r=await sample.json(prompt,{modelTier:'default'});
@@ -792,6 +835,8 @@ document.addEventListener('click',ev=>{
   else if('pok' in ds){shuf[prefOff]=0;if(prefOff)open[prefOff]=true;closeSheet();render()}
   else if('pauto' in ds){delete prefs[prefDay];savePrefs();shuf[prefOff]=0;closeSheet();render();toast('Recomendación automática')}
   else if('instalar' in ds)instalar();
+  else if('ajustes' in ds)ajustes();
+  else if(ds.perfil)setPerfil(ds.perfil);
   else if('instno' in ds){try{localStorage.setItem('sazon.inst',String(Date.now()+7*864e5))}catch(e){}paintInst()}
   else if('copiar' in ds){const t=groups().map(([g,items])=>g+'\n'+items.filter(c=>!c.done).map(c=>'• '+c.txt).join('\n')).filter(x=>x.includes('•')).join('\n\n');if(!t){toast('No hay nada pendiente');return}navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
   else if('fix' in ds){$('#extra').hidden=!$('#extra').hidden;onName()}
@@ -827,6 +872,7 @@ function instalar(){
   if(instEv){instEv.prompt();instEv.userChoice.then(()=>{instEv=null;paintInst()}).catch(()=>{});return}
   let pasos;
   if(inApp)pasos=['Estás viendo Sazón dentro de otra app (por ejemplo WhatsApp o Facebook), y desde ahí no se puede instalar.','Toca los tres puntos ⋮ arriba a la derecha y elige "Abrir en Chrome" o "Abrir en el navegador".','Ya en el navegador, vuelve a tocar "Instalar app".'];
+  else if(isIOS&&/CriOS|FxiOS|EdgiOS/.test(UA))pasos=['Toca el botón Compartir (el cuadrado con una flecha hacia arriba), arriba a la derecha o junto a la barra de direcciones.','Toca "Agregar a pantalla de inicio" (si no aparece, abre este enlace en Safari).','Toca "Agregar". El ícono de Sazón aparecerá en la pantalla.'];
   else if(isIOS)pasos=['Abre este enlace en Safari (la brújula azul).','Toca el botón Compartir: el cuadrado con una flecha hacia arriba, abajo en el centro.','Desliza hacia abajo y toca "Agregar a inicio".','Toca "Agregar" arriba a la derecha. El ícono de Sazón aparecerá en la pantalla.'];
   else if(samsung)pasos=['Toca el menú ≡ (tres rayas) abajo a la derecha.','Elige "Añadir página a" y luego "Pantalla de inicio" (o "Pantalla Aplicaciones").','Confirma con "Añadir".'];
   else pasos=['Toca los tres puntos ⋮ arriba a la derecha de Chrome.','Elige "Instalar aplicación" o "Agregar a la pantalla principal".','Confirma con "Instalar" o "Agregar". El ícono de Sazón aparecerá con tus apps.','Si no ves la opción, recarga la página, espera unos segundos y vuelve a mirar el menú.'];
@@ -835,7 +881,23 @@ function instalar(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;paintInst()});
 addEventListener('appinstalled',()=>{instEv=null;paintInst();toast('Sazón quedó instalada')});
 
+/* ---------- bienvenida y ajustes ---------- */
+const OPC=[['pe','Peruana','Cocina limeña de casa; poco a poco, regiones del Perú, Latinoamérica y el mundo.'],['eu','Europea','Cocina extremeña con combinaciones colombianas; poco a poco, España, Colombia, Europa y el mundo.']];
+function perfilHTML(){return OPC.map(([k,t,d])=>`<button class="opcion" data-perfil="${k}" aria-pressed="${!askPerfil&&PERFIL===k}"><b>${t}</b><span>${d}</span></button>`).join('')}
+function bienvenida(){openSheet(`<h2>Te damos la bienvenida a Sazón</h2><p class="muted">¿Qué cocina es la de tu casa? Desde ahí empiezo a recomendar y, según lo que vayas probando, me animo a proponer cosas más distintas.</p>${perfilHTML()}<p class="muted" style="margin-top:14px">Puedes cambiarlo cuando quieras en Ajustes (la rueda de arriba).</p>`)}
+function ajustes(){openSheet(`<h2>Ajustes</h2><span class="lbl">Orientación de la cocina</span>${perfilHTML()}<p class="muted" style="margin-top:12px">Cambiarla no borra tu diario, tus planes ni tu lista de compras; solo cambia desde dónde empiezan las recomendaciones.</p>${standalone()?'':'<div class="row" style="margin-top:16px"><button class="btn" data-instalar>Instalar app en el celular</button></div>'}`)}
+function setPerfil(k){
+  const cambia=k!==PERFIL||askPerfil;
+  try{localStorage.setItem('sazon.perfil',k)}catch(e){}
+  closeSheet();
+  if(k!==PERFIL)location.reload();else if(cambia){askPerfil=false;toast('Listo: cocina '+(k==='eu'?'europea':'peruana'))}
+}
+if(EU)$('#scale').innerHTML='<span>Extremeña</span><span>España · Colombia</span><span>Europa · Latina</span><span>Del mundo</span>';
+
 go();render();connect();paintInst();
+if(askPerfil)(window.caches&&caches.has?caches.has('sazon'):Promise.resolve(false)).then(had=>{
+  if(had){try{localStorage.setItem('sazon.perfil','pe')}catch(e){}askPerfil=false}else bienvenida();
+}).catch(()=>bienvenida());
 if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;if(!s)$('#askBtn').textContent='Copiar pedido para Claude'}).catch(()=>{});
 else{$('#askBtn').textContent='Copiar pedido para Claude';$('#askMsg').textContent='Copia el pedido y pégalo en Claude para recibir la receta.'}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
