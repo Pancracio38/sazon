@@ -60,6 +60,13 @@ h2{font-family:var(--serif);font-size:26px;margin:30px 0 14px}
 .rec.feat .m2{color:rgba(255,255,255,.72)}
 .rec .why{font-size:15px;margin-bottom:6px}
 .rec.opt h3{font-size:23px}
+.pref{display:inline-flex;align-items:center;min-height:40px;margin:-4px 0 12px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;color:var(--brand);text-align:start}
+.pref::before{content:"";width:14px;height:14px;margin-right:8px;flex:none;border-radius:50%;border:2px solid currentColor;box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 7px currentColor;opacity:.8}
+.pref.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.pref.on::before{box-shadow:inset 0 0 0 2px var(--pri),inset 0 0 0 7px currentColor}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pchips button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:15px;font-weight:500}
+.pchips button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 h2 .sub{font-family:Inter,sans-serif;font-size:15px;color:var(--soft);margin-left:4px}
 h3.ch{font-family:var(--serif);font-size:20px;margin:16px 0 4px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -390,7 +397,40 @@ function radar(){
 /* ---------- recomendador ----------
  Recomienda para un día futuro (mañana = 1, pasado mañana = 2). Cuenta como ya comidos los platos
  elegidos para los días previos, para no repetir ni el plato ni lo principal seguido. */
-const shuf={1:0,2:0},open={1:false,2:false};
+const shuf={0:0,1:0,2:0},open={1:false,2:false};
+/* Preferencias por día: vacías = automático. Se guardan por fecha, así lo elegido para mañana sigue valiendo cuando mañana sea hoy. */
+const PREFS=[['ligero','Ligero, que caiga suave'],['rapido','Rápido, sin preparar desde antes'],['economico','Económico'],['sinpicante','Sin picante'],['sincarne','Sin carne'],['mar','Pescado o mariscos'],['sopa','Sopa o caldo'],['chifa','Chifa o nikkei'],['fresco','Algo fresco'],['contundente','Contundente, que llene'],['sencillo','Sencillo, pocos ingredientes'],['elaborado','Elaborado, para lucirse'],['horno','Al horno'],['familia','Para muchas personas'],['conocido','Algo que ya conozco'],['nuevo','Algo nuevo']];
+const PREF_X={conocido:['nuevo'],nuevo:['conocido'],sincarne:['mar'],mar:['sincarne'],ligero:['contundente'],contundente:['ligero'],sencillo:['elaborado'],elaborado:['sencillo','rapido'],rapido:['elaborado']};
+let prefs={};try{prefs=JSON.parse(localStorage.getItem('sazon.prefs')||'{}')}catch(e){}
+const prefsOf=td=>prefs[td]||[];
+function savePrefs(){for(const k in prefs)if(k<today()||!prefs[k].length)delete prefs[k];try{localStorage.setItem('sazon.prefs',JSON.stringify(prefs))}catch(e){}}
+const prefLbl=td=>{const ps=prefsOf(td);return ps.length?ps.map(k=>PREFS.find(x=>x[0]===k)[1].split(',')[0]).join(' · '):'Automático'};
+const TXT=new Map();const txtOf=x=>{let t=TXT.get(x.id);if(!t){t=norm(x.n+' '+x.ing.join(' '));TXT.set(x.id,t)}return t};
+const HEAVY=/chicharron|panceta|tocino|crema|mantequilla|queso|leche evaporada|frita|frito|manteca|chorizo|salchicha|mondongo|patita|bechamel|mayonesa/;
+const PRICY=/langostin|camaron|lomo|salmon|pulpo|pato|cordero|cabrito|concha|pecana|paiche|lenguado|corvina|mero|picanha|osobuco|asado de tira|nuez|nueces/;
+const HOT=/rocoto|aji limo|\bchiles?\b|curry|gochujang|picante|charapita|guajillo|chipotle|jalapeno|sriracha/;
+// Ajuste del puntaje según preferencias; null = el plato no cumple y se descarta.
+function prefAdj(x,ps,emerg){
+  let a=0;const t=txtOf(x),pr=prepOf(x);
+  if(emerg){if(pr||x.t>90)return null;if(x.t>60)a-=1.5;else if(x.t<=35)a+=.8;if(PRICY.test(t))a-=1.2;if(x.p==='mariscos')a-=.8;if(['pollo','huevo','res'].includes(x.p))a+=.3;if(x.d>=2)a-=.6}
+  for(const k of ps){
+    if(k==='ligero'){if(x.m==='frito')return null;if(HEAVY.test(t))a-=1.2;if(['sopa','vapor','plancha','crudo'].includes(x.m))a+=1;if(['pescado','vegetariano','pollo'].includes(x.p))a+=.4;if(x.p==='cerdo')a-=1}
+    else if(k==='rapido'){if(x.t>35||pr)return null}
+    else if(k==='economico'){if(PRICY.test(t))a-=1.5;if(['huevo','vegetariano','pollo'].includes(x.p))a+=.6}
+    else if(k==='sinpicante'){if(HOT.test(t))return null}
+    else if(k==='sincarne'){if(!['vegetariano','huevo'].includes(x.p))return null}
+    else if(k==='mar'){if(!['pescado','mariscos'].includes(x.p))return null}
+    else if(k==='sopa'){if(x.m!=='sopa')return null}
+    else if(k==='chifa'){if(!/chifa|nikkei/i.test(x.c))return null}
+    else if(k==='fresco'){if(['crudo','frío'].includes(x.m))a+=1.6;if(/ensalada|ceviche|cebiche|tiradito|causa|solterito/.test(t))a+=1.2;if(['sopa','guiso'].includes(x.m))a-=1;if(HEAVY.test(t))a-=.6}
+    else if(k==='contundente'){if(['frito','horno','guiso','arroz'].includes(x.m))a+=.8;if(HEAVY.test(t))a+=.8;if(['res','cerdo'].includes(x.p))a+=.5;if(['sopa','crudo','frío','vapor'].includes(x.m))a-=1.2}
+    else if(k==='sencillo'){if(x.dif>1)return null;if(x.ing.length<=9)a+=.8}
+    else if(k==='elaborado'){if(x.dif===1)return null;if(x.dif===3)a+=1.2;if(x.t>=75)a+=.6}
+    else if(k==='horno'){if(x.m!=='horno')return null}
+    else if(k==='familia'){if(x.porc>=6)a+=1.5;else if(x.porc<=3)a-=1}
+  }
+  return a;
+}
 const dayAt=off=>{const T=new Date();T.setDate(T.getDate()+off);return T};
 function recFor(off,virt,used){
   const all=st.meals.concat(virt);
@@ -400,9 +440,12 @@ function recFor(off,virt,used){
   const recent=all.filter(m=>rel(m)>=1&&rel(m)<=3);
   const weekend=T.getDay()===0||T.getDay()===6;
   const rand=rng(Number(td.replace(/-/g,''))*7+shuf[off]*131);
+  const ps=prefsOf(td),emerg=off===0;
   const scored=pool().map(x=>{
     const e=h[x.id]||h['t:'+norm(x.n)];
-    let s=rand()*.8;
+    const adj=prefAdj(x,ps,emerg);
+    if(adj===null||(ps.includes('conocido')&&!e)||(ps.includes('nuevo')&&e))return null;
+    let s=rand()*.8+adj;
     const days=e?e.last+off:null;
     if(days!==null&&days<4)s-=100;
     else if(days!==null&&days<10)s-=3;
@@ -412,11 +455,11 @@ function recFor(off,virt,used){
     for(const m of recent){const w=rel(m)===1?1:.6;if(m.p&&m.p===x.p)s-=.8*w;if(m.m&&m.m===x.m)s-=.3*w}
     if(!weekend&&x.t>90)s-=.8;
     return{x,e,s,days,ra};
-  });
+  }).filter(Boolean);
   const out=[];
   const pick=(arr,fn)=>{const c=arr.filter(o=>!used.has(o.x.id)).map(o=>({...o,f:fn(o)})).filter(o=>o.f>-50).sort((a,b)=>b.f-a.f)[0];if(c)used.add(c.x.id);return c};
   const prev=all.filter(m=>rel(m)>=1).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
-  const long=x=>x.t>90?(weekend?' Hay tiempo: cae en fin de semana.':' Toma su tiempo; mejor empezar temprano.'):'';
+  const long=x=>emerg?' Listo en unos '+x.t+' minutos.':x.t>90?(weekend?' Hay tiempo: cae en fin de semana.':' Toma su tiempo; mejor empezar temprano.'):'';
   // 1. Un clásico conocido que hace tiempo no comes
   let a=pick(scored.filter(o=>o.e&&o.e.last>=0&&o.x.d<=Math.max(1,Math.round(A))),o=>o.s+Math.min(o.days,60)/12+(o.ra||3)/2);
   if(a)out.push({o:a,lbl:'Un clásico que extrañas',why:'Lo comiste hace '+a.e.last+' días'+(a.ra>=4?' y le pusiste '+a.ra.toFixed(0)+' estrellas.':'.')+long(a.x)});
@@ -427,6 +470,8 @@ function recFor(off,virt,used){
   // 3. El salto: tan lejos como tu radar lo permite
   const c=pick(scored.filter(o=>!o.e&&o.x.d>=1),o=>o.s-Math.abs(o.x.d-A)*1.4-Math.max(0,o.x.d-A-.3)*3);
   if(c){const far=c.x.d>=2;out.push({o:c,lbl:far?'Un paso más allá':'Para salir de la rutina',why:(far?'Cocina '+c.x.c.toLowerCase()+': ':c.x.c+', '+DL[c.x.d].toLowerCase()+': ')+'encaja con tu radar de '+A.toFixed(1)+'.'+long(c.x)})}
+  // Si las preferencias dejaron huecos, completa con lo mejor que sí cumple
+  while(out.length<3){const f=pick(scored,o=>o.s);if(!f)break;out.push({o:f,lbl:ps.length?'Va con tus preferencias':'Otra buena opción',why:f.x.c+', '+DL[f.x.d].toLowerCase()+'.'+long(f.x)})}
   return out;
 }
 const PREP=/remoj|marin|toda la noche|día anterior|12 h|víspera/i;
@@ -444,9 +489,15 @@ function render(){
   const tm=st.meals.find(m=>m.fecha===today()),tp=planFor(today());
   if(tm)$('#hoyCard').innerHTML='<div class="list">'+itemHTML(tm)+'</div>';
   else if(tp){const x=byId(tp.dish);$('#hoyCard').innerHTML=`<article class="rec feat"><small>Hoy toca</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div><div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}">Ver receta</button><button class="btn" data-hice="${esc(x.id)}">Ya lo cocinamos</button></div></article>`}
-  else $('#hoyCard').innerHTML='<div class="empty">Aún no anotas el plato de hoy. <button class="link" data-nuevo>Anotar</button></div>';
-  // Mañana y pasado mañana
   const used=new Set(),virt=[];
+  if(!tm&&!tp){
+    // Emergencia: nada planeado para hoy. Ideas que no necesitan preparar nada desde antes.
+    const out=recFor(0,[],used);
+    $('#hoyCard').innerHTML=prefBtn(0)+'<p class="muted" style="margin:0 0 10px">No hay nada planeado para hoy. Ideas que se hacen hoy mismo, sin marinar ni remojar desde antes:</p>'
+      +(out.length?'<div class="recs">'+out.map(({o,lbl,why})=>optHTML(o,lbl,why,0,'Cocinar hoy')).join('')+'</div>':noMatch)
+      +'<div class="row" style="margin-top:10px"><button class="btn" data-shuf="0">Otras ideas</button><button class="btn" data-nuevo>Ya comimos: anotar</button></div>';
+  }
+  // Mañana y pasado mañana
   if(!tm&&tp){const x=byId(tp.dish);virt.push({fecha:today(),dish:x.id,nombre:x.n,d:x.d,p:x.p,m:x.m});used.add(x.id)}
   let html='';const chosen=[];
   for(const off of [1,2]){
@@ -457,17 +508,29 @@ function render(){
     if(px)virt.push({fecha:td,dish:px.id,nombre:px.n,d:px.d,p:px.p,m:px.m});
     const when=off===1?'Mañana':'Pasado mañana';
     const vis=off===1?'hoy en la noche':'mañana';
-    html+=`<h2>${when} <span class="sub">${esc(T.toLocaleDateString('es-PE',{weekday:'long',day:'numeric'}))}</span></h2>`;
+    html+=`<h2>${when} <span class="sub">${esc(T.toLocaleDateString('es-PE',{weekday:'long',day:'numeric'}))}</span></h2>`+prefBtn(off);
     if(ch&&!open[off]){
       const x=byId(ch.dish),pr=prepOf(x);chosen.push({td,when,x});
       html+=`<article class="rec feat"><small>Elegido para ${when.toLowerCase()}</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div>${pr?`<div class="why">Adelanta ${vis}: ${esc(pr)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}" data-off="${off}">Ver receta</button><button class="btn" data-cambiar="${off}">Cambiar</button></div></article>`;
     }else{
-      html+='<div class="recs">'+out.map(({o,lbl,why})=>{const pr=prepOf(o.x);return `<article class="rec opt"><small>${esc(lbl)}</small><h3>${esc(o.x.n)}</h3><div class="m2">${esc(o.x.c)} · ${o.x.t} min · ${esc(o.x.p)}</div><div class="why">${esc(why)}${pr?' Requiere preparar desde '+vis+'.':''}</div><div class="row"><button class="btn fill" data-elegir="${off}|${esc(o.x.id)}">Elegir</button><button class="btn" data-ver="${esc(o.x.id)}" data-off="${off}">Ver receta</button></div></article>`}).join('')+'</div>'
+      html+=(out.length?'<div class="recs">'+out.map(({o,lbl,why})=>optHTML(o,lbl,why,off,'Elegir')).join('')+'</div>':noMatch)
         +`<div class="row" style="margin-top:10px"><button class="btn" data-shuf="${off}">Otras ideas</button>${ch?`<button class="btn" data-cerrar="${off}">Mantener ${esc(byId(ch.dish).n)}</button>`:''}</div>`;
     }
   }
   $('#plan').innerHTML=html;
   renderDiario();renderRecetas();renderCompras();
+}
+const noMatch='<div class="empty">Ningún plato cumple todas esas preferencias. Quita alguna en el botón de preferencias.</div>';
+function prefBtn(off){const td=ymd(dayAt(off)),on=prefsOf(td).length;return `<button class="pref${on?' on':''}" data-pref="${off}">Preferencias: ${esc(prefLbl(td))}</button>`}
+function optHTML(o,lbl,why,off,cta){
+  const pr=prepOf(o.x),vis=off===1?'hoy en la noche':'mañana';
+  return `<article class="rec opt"><small>${esc(lbl)}</small><h3>${esc(o.x.n)}</h3><div class="m2">${esc(o.x.c)} · ${o.x.t} min · ${esc(o.x.p)}</div><div class="why">${esc(why)}${pr&&off?' Requiere preparar desde '+vis+'.':''}</div><div class="row"><button class="btn fill" data-elegir="${off}|${esc(o.x.id)}">${cta}</button><button class="btn" data-ver="${esc(o.x.id)}" data-off="${off}">Ver receta</button></div></article>`;
+}
+let prefDay='',prefOff=0;
+function prefSheet(off){
+  prefOff=off;prefDay=ymd(dayAt(off));
+  const ps=prefsOf(prefDay);
+  openSheet(`<h2>Preferencias para ${['hoy','mañana','pasado mañana'][off]}</h2><p class="muted">Normalmente recomiendo en automático. Elige cómo quieres que sea el plato de ese día; puedes marcar varias.</p><div class="pchips">${PREFS.map(([k,l])=>`<button type="button" data-pk="${k}" aria-pressed="${ps.includes(k)}">${l}</button>`).join('')}</div><div class="row" style="margin-top:20px"><button class="btn fill" data-pok>Listo</button><button class="btn" data-pauto>Volver a automático</button></div>`);
 }
 function itemHTML(m){
   return `<div class="item"><div class="t"><b>${esc(m.nombre)}</b><span>${esc(m.p||'')} · ${esc(DL[m.d||0])}${m.r?' · '+'★'.repeat(m.r):''}${m.nota?' · '+esc(m.nota):''}</span></div><button class="x" data-edit="${esc(m.id)}" aria-label="Editar">✎</button><button class="x" data-del="${esc(m.id)}" aria-label="Borrar">×</button></div>`;
@@ -508,9 +571,9 @@ function renderRecetas(){
 const sh=$('#sh'),panel=$('#panel');
 function openSheet(html){panel.innerHTML='<button class="close" data-close aria-label="Cerrar">×</button>'+html;sh.classList.add('on');panel.scrollTop=0;document.body.style.overflow='hidden'}
 function closeSheet(){sh.classList.remove('on');document.body.style.overflow=''}
-const whenTxt=off=>off===1?'mañana':off===2?'pasado mañana':'';
+const whenTxt=off=>off===0?'hoy':off===1?'mañana':off===2?'pasado mañana':'';
 function showRecipe(id,off){
-  const x=byId(id);if(!x)return;off=off||0;
+  const x=byId(id);if(!x)return;if(off===undefined||Number.isNaN(off))off=null;
   const e=history()[x.id];
   openSheet(`<h2>${esc(x.n)}</h2>
   <div class="meta"><span>${esc(x.c)}</span><span>${esc(DL[x.d]||'')}</span><span>${x.t} min</span><span>${x.porc} porciones</span><span>${DIF[x.dif]||''}</span></div>
@@ -518,17 +581,17 @@ function showRecipe(id,off){
   <h3 style="margin:18px 0 8px;font-size:20px">Ingredientes</h3>
   <p class="muted" style="margin:0 0 4px">Marca lo que ya tienes; lo que falte puede ir a tu lista de compras.</p>
   <ul class="ing">${x.ing.map((i,n)=>`<li><label><input type="checkbox" data-have="${n}"><span>${esc(i)}</span></label></li>`).join('')}</ul>
-  <div class="row" style="margin-top:10px"><button class="btn" data-faltan="${off}|${esc(x.id)}">Añadir lo que falta a compras</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-faltan="${off===null?'':off}|${esc(x.id)}">Añadir lo que falta a compras</button></div>
   <h3 style="margin:22px 0 10px;font-size:20px">Preparación</h3>
   <ol class="steps">${x.pasos.map(p=>`<li><span>${esc(p)}</span></li>`).join('')}</ol>
   ${x.tip?`<div class="tip"><b>Consejo:</b> ${esc(x.tip)}</div>`:''}
-  <div class="row" style="margin-top:18px">${off?`<button class="btn fill" data-usar="${off}|${esc(x.id)}">Usar para ${whenTxt(off)}</button><button class="btn" data-hice="${esc(x.id)}">Lo cociné hoy</button>`:`<button class="btn fill" data-hice="${esc(x.id)}">Lo cociné hoy</button><button class="btn" data-usar="1|${esc(x.id)}">Para mañana</button><button class="btn" data-usar="2|${esc(x.id)}">Para pasado mañana</button>`}${x.ia?`<button class="btn ghost" data-delrec="${esc(x.id)}">Quitar receta</button>`:''}</div>`);
+  <div class="row" style="margin-top:18px">${off!==null?`<button class="btn fill" data-usar="${off}|${esc(x.id)}">Usar para ${whenTxt(off)}</button><button class="btn" data-hice="${esc(x.id)}">Lo cociné hoy</button>`:`<button class="btn fill" data-hice="${esc(x.id)}">Lo cociné hoy</button><button class="btn" data-usar="1|${esc(x.id)}">Para mañana</button><button class="btn" data-usar="2|${esc(x.id)}">Para pasado mañana</button>`}${x.ia?`<button class="btn ghost" data-delrec="${esc(x.id)}">Quitar receta</button>`:''}</div>`);
 }
 
 /* ---------- compras ---------- */
 function addMissing(off,id){
   const x=byId(id);if(!x)return 0;
-  const td=off?ymd(dayAt(off)):'';
+  const td=off===null||Number.isNaN(off)?'':ymd(dayAt(off));
   const miss=[...document.querySelectorAll('#panel [data-have]')].filter(i=>!i.checked).map(i=>x.ing[Number(i.dataset.have)]);
   let n=0;
   for(const t of miss){
@@ -709,9 +772,9 @@ document.addEventListener('click',ev=>{
   const ds=t.dataset;
   if('close' in ds)closeSheet();
   else if('sug' in ds){$('#fN').value=ds.sug;onName();$('#sugg').innerHTML=''}
-  else if(ds.ver)showRecipe(ds.ver,Number(ds.off)||0);
+  else if(ds.ver)showRecipe(ds.ver,ds.off===undefined||ds.off===''?null:Number(ds.off));
   else if(ds.usar){const [o,id]=ds.usar.split('|'),off=Number(o),x=byId(id);put('plan',{id:ymd(dayAt(off)),dish:id});open[off]=false;const n=sh.classList.contains('on')?addMissing(off,id):0;closeSheet();toast(x.n+' para '+whenTxt(off)+(n?' · '+n+' ingredientes a compras':''))}
-  else if(ds.faltan){const [o,id]=ds.faltan.split('|');const n=addMissing(Number(o),id);toast(n?n+' ingredientes añadidos a compras':'No falta nada que añadir')}
+  else if(ds.faltan){const [o,id]=ds.faltan.split('|');const n=addMissing(o===''?null:Number(o),id);toast(n?n+' ingredientes añadidos a compras':'No falta nada que añadir')}
   else if(ds.cdel){const c=st.compras.find(x=>x.id===ds.cdel);if(c){del('compras',c.id);toast('Quitado: '+c.txt,()=>put('compras',(({_s,...o})=>o)(c)))}}
   else if('limpiar' in ds){const done=st.compras.filter(c=>c.done).map(({_s,...o})=>o);for(const c of done)del('compras',c.id);if(done.length)toast(done.length+' quitados',()=>{for(const c of done)put('compras',c)})}
   else if(ds.hice){const x=byId(ds.hice);logForm({nombre:x.n,d:x.d,p:x.p})}
@@ -724,6 +787,10 @@ document.addEventListener('click',ev=>{
   else if(ds.cerrar){open[ds.cerrar]=false;render()}
   else if(ds.shuf){shuf[ds.shuf]++;render()}
   else if('nuevo' in ds)logForm();
+  else if(ds.pref!==undefined)prefSheet(Number(ds.pref));
+  else if(ds.pk){let ps=prefsOf(prefDay).slice();if(ps.includes(ds.pk))ps=ps.filter(k=>k!==ds.pk);else{ps.push(ds.pk);if(PREF_X[ds.pk])ps=ps.filter(k=>!PREF_X[ds.pk].includes(k))}prefs[prefDay]=ps;savePrefs();document.querySelectorAll('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',ps.includes(b.dataset.pk)))}
+  else if('pok' in ds){shuf[prefOff]=0;if(prefOff)open[prefOff]=true;closeSheet();render()}
+  else if('pauto' in ds){delete prefs[prefDay];savePrefs();shuf[prefOff]=0;closeSheet();render();toast('Recomendación automática')}
   else if('instalar' in ds)instalar();
   else if('instno' in ds){try{localStorage.setItem('sazon.inst',String(Date.now()+7*864e5))}catch(e){}paintInst()}
   else if('copiar' in ds){const t=groups().map(([g,items])=>g+'\n'+items.filter(c=>!c.done).map(c=>'• '+c.txt).join('\n')).filter(x=>x.includes('•')).join('\n\n');if(!t){toast('No hay nada pendiente');return}navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
