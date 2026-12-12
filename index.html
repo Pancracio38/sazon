@@ -32,6 +32,10 @@ button{cursor:pointer}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:400}
 .wrap{max-width:720px;margin:0 auto;padding:0 18px}
 header{background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 40px}
+header .wrap{position:relative}
+.hinst{position:absolute;right:18px;top:2px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600;font-size:14px}
+.inst{margin-top:20px}
+.inst b{font-family:var(--serif);font-weight:400;font-size:22px}
 header h1{font-family:var(--serif);font-size:38px;letter-spacing:.3px}
 header p{margin:4px 0 0;opacity:.82;font-size:15px}
 .sync{font-size:12px;opacity:.6;margin-top:6px}
@@ -148,6 +152,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
 <body>
 <header><div class="wrap">
   <h1>Sazón</h1>
+  <button class="hinst" id="instBtn" data-instalar hidden>Instalar app</button>
   <p id="hoyTxt">¿Qué cocinamos hoy?</p>
   <div class="sync" id="sync">Guardando en este equipo</div>
 </div></header>
@@ -160,6 +165,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
     <p id="rTxt"></p>
   </div></div></div>
   <div class="wrap">
+    <div class="box inst" id="inst" hidden><b>Instala Sazón en tu celular</b><p class="muted" style="margin:4px 0 10px">Tenla a un toque, con su propio ícono, como cualquier app.</p><div class="row"><button class="btn fill" data-instalar>Instalar</button><button class="btn" data-instno>Ahora no</button></div></div>
     <h2>Hoy</h2>
     <div id="hoyCard"></div>
     <div id="plan"></div>
@@ -209,6 +215,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
 <div class="sheet" id="sh"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tBtn" hidden>Deshacer</button></div>
 
+<script src="recetas.js"></script>
 <script>
 {
 /* ---------- Recetario base ----------
@@ -264,7 +271,8 @@ const RAW=[
 ['pad-thai','Pad thai de langostinos','Tailandesa',3,'mariscos','salteado',35,3,2,'250 g de fideos de arroz|300 g de langostinos|2 huevos|2 cdas de pulpa de tamarindo|2 cdas de salsa de pescado|1 cda de azúcar|2 dientes de ajo|Brotes de soya|Cebolla china|Maní tostado picado|Limón','Remoja los fideos en agua tibia 20 minutos y escúrrelos.|Mezcla tamarindo, salsa de pescado y azúcar.|En wok caliente saltea ajo y langostinos; empújalos a un lado y revuelve los huevos.|Agrega fideos y salsa y saltea hasta que la absorban.|Añade brotes y cebolla china; sirve con maní y limón.',''],
 ['gyozas','Gyozas de cerdo','Japonesa',3,'cerdo','frito',60,4,2,'30 masas de wantán redondas|300 g de cerdo molido|2 tazas de col picada fina|2 cebollas chinas|1 cda de kion rallado|2 dientes de ajo|1 cda de sillao|1 cdita de aceite de ajonjolí|Sillao, vinagre y ají para la salsa','Sala la col 10 minutos y exprímela.|Mézclala con el cerdo, cebolla china, kion, ajo, sillao y ajonjolí.|Rellena las masas y ciérralas con pliegues.|Dóralas en sartén 2 minutos, añade ¼ taza de agua, tapa y cocina al vapor 5 minutos.|Sirve con la salsa.','']
 ];
-const CAT=RAW.map(r=>({id:r[0],n:r[1],c:r[2],d:r[3],p:r[4],m:r[5],t:r[6],porc:r[7],dif:r[8],ing:r[9].split('|'),pasos:r[10].split('|'),tip:r[11]}));
+const CAT=RAW.map(r=>({id:r[0],n:r[1],c:r[2],d:r[3],p:r[4],m:r[5],t:r[6],porc:r[7],dif:r[8],ing:r[9].split('|'),pasos:r[10].split('|'),tip:r[11]}))
+  .concat((window.RECETAS_EXTRA||[]).filter(x=>x&&x.id&&Array.isArray(x.ing)&&Array.isArray(x.pasos)));
 const DL=['Limeña','Peruana de regiones','Latina o fusión','Del mundo'];
 const PROTS=['pollo','res','cerdo','pescado','mariscos','huevo','vegetariano','cuy','otro'];
 const DIF=['','Fácil','Media','Retadora'];
@@ -716,6 +724,8 @@ document.addEventListener('click',ev=>{
   else if(ds.cerrar){open[ds.cerrar]=false;render()}
   else if(ds.shuf){shuf[ds.shuf]++;render()}
   else if('nuevo' in ds)logForm();
+  else if('instalar' in ds)instalar();
+  else if('instno' in ds){try{localStorage.setItem('sazon.inst',String(Date.now()+7*864e5))}catch(e){}paintInst()}
   else if('copiar' in ds){const t=groups().map(([g,items])=>g+'\n'+items.filter(c=>!c.done).map(c=>'• '+c.txt).join('\n')).filter(x=>x.includes('•')).join('\n\n');if(!t){toast('No hay nada pendiente');return}navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
   else if('fix' in ds){$('#extra').hidden=!$('#extra').hidden;onName()}
   else if(ds.s){stars=stars===Number(ds.s)?0:Number(ds.s);paintStars()}
@@ -733,7 +743,32 @@ $('#askBtn').addEventListener('click',askClaude);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 window.addEventListener('hashchange',go);
 
-go();render();connect();
+/* ---------- instalar ---------- */
+let instEv=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(UA);
+const samsung=/SamsungBrowser/i.test(UA);
+function paintInst(){
+  const show=!standalone()&&!window.claude;
+  let later=0;try{later=Number(localStorage.getItem('sazon.inst')||0)}catch(e){}
+  $('#instBtn').hidden=!show;
+  $('#inst').hidden=!show||Date.now()<later;
+}
+function instalar(){
+  if(instEv){instEv.prompt();instEv.userChoice.then(()=>{instEv=null;paintInst()}).catch(()=>{});return}
+  let pasos;
+  if(inApp)pasos=['Estás viendo Sazón dentro de otra app (por ejemplo WhatsApp o Facebook), y desde ahí no se puede instalar.','Toca los tres puntos ⋮ arriba a la derecha y elige "Abrir en Chrome" o "Abrir en el navegador".','Ya en el navegador, vuelve a tocar "Instalar app".'];
+  else if(isIOS)pasos=['Abre este enlace en Safari (la brújula azul).','Toca el botón Compartir: el cuadrado con una flecha hacia arriba, abajo en el centro.','Desliza hacia abajo y toca "Agregar a inicio".','Toca "Agregar" arriba a la derecha. El ícono de Sazón aparecerá en la pantalla.'];
+  else if(samsung)pasos=['Toca el menú ≡ (tres rayas) abajo a la derecha.','Elige "Añadir página a" y luego "Pantalla de inicio" (o "Pantalla Aplicaciones").','Confirma con "Añadir".'];
+  else pasos=['Toca los tres puntos ⋮ arriba a la derecha de Chrome.','Elige "Instalar aplicación" o "Agregar a la pantalla principal".','Confirma con "Instalar" o "Agregar". El ícono de Sazón aparecerá con tus apps.','Si no ves la opción, recarga la página, espera unos segundos y vuelve a mirar el menú.'];
+  openSheet(`<h2>Instalar Sazón</h2><p class="muted">Así queda con su ícono en la pantalla del celular y se abre como cualquier app.</p><ol class="steps">${pasos.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ol><div class="row" style="margin-top:18px"><button class="btn fill" data-close>Entendido</button></div>`);
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;paintInst()});
+addEventListener('appinstalled',()=>{instEv=null;paintInst();toast('Sazón quedó instalada')});
+
+go();render();connect();paintInst();
 if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;if(!s)$('#askBtn').textContent='Copiar pedido para Claude'}).catch(()=>{});
 else{$('#askBtn').textContent='Copiar pedido para Claude';$('#askMsg').textContent='Copia el pedido y pégalo en Claude para recibir la receta.'}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -1,6 +1,6 @@
 // Primero intenta internet (así siempre llega la última versión); si no hay señal, usa lo guardado.
 const CACHE = 'sazon';
-const BASE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const BASE = ['./', './index.html', './manifest.json', './recetas.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)));
   self.skipWaiting();
