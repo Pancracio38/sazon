@@ -56,6 +56,12 @@ h2{font-family:var(--serif);font-size:26px;margin:30px 0 14px}
 .recs{display:grid;gap:12px}
 .rec{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;background:var(--bg)}
 .rec.feat{background:var(--band);color:#fff;border-color:transparent}
+.rec.hasimg{padding-top:0;overflow:hidden}
+.rimg{display:block;width:calc(100% + 36px);margin:0 -18px 8px;aspect-ratio:16/9;object-fit:cover;background:var(--card)}
+.rcard.hasimg{grid-template-columns:72px 1fr;column-gap:14px;align-items:center}
+.rcard .th{grid-row:span 2;width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--card)}
+.shimg{margin:-4px 0 10px}.shimg img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;background:var(--card)}
+.shimg figcaption{font-size:12px;color:var(--soft);margin-top:4px}.shimg a{color:inherit}
 .rec small{font-size:13px;color:var(--soft);font-weight:500}
 .rec.feat small{color:rgba(255,255,255,.7)}
 .rec h3{font-family:var(--serif);font-size:28px}
@@ -231,6 +237,7 @@ ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;c
 
 <script src="recetas.js"></script>
 <script src="recetas_eu.js"></script>
+<script src="fotos.js"></script>
 <script>
 {
 /* ---------- Orientación de cocina ----------
@@ -540,7 +547,7 @@ function render(){
   // Hoy
   const tm=st.meals.find(m=>m.fecha===today()),tp=planFor(today());
   if(tm)$('#hoyCard').innerHTML='<div class="list">'+itemHTML(tm)+'</div>';
-  else if(tp){const x=byId(tp.dish);$('#hoyCard').innerHTML=`<article class="rec feat"><small>Hoy toca</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div><div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}">Ver receta</button><button class="btn" data-hice="${esc(x.id)}">Ya lo cocinamos</button></div></article>`}
+  else if(tp){const x=byId(tp.dish);$('#hoyCard').innerHTML=`<article class="rec feat${recCls(x)}">${imgTag(x,'rimg')}<small>Hoy toca</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div><div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}">Ver receta</button><button class="btn" data-hice="${esc(x.id)}">Ya lo cocinamos</button></div></article>`}
   const used=new Set(),virt=[];
   if(!tm&&!tp){
     // Emergencia: nada planeado para hoy. Ideas que no necesitan preparar nada desde antes.
@@ -563,7 +570,7 @@ function render(){
     html+=`<h2>${when} <span class="sub">${esc(T.toLocaleDateString('es-PE',{weekday:'long',day:'numeric'}))}</span></h2>`+prefBtn(off);
     if(ch&&!open[off]){
       const x=byId(ch.dish),pr=prepOf(x);chosen.push({td,when,x});
-      html+=`<article class="rec feat"><small>Elegido para ${when.toLowerCase()}</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div>${pr?`<div class="why">Adelanta ${vis}: ${esc(pr)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}" data-off="${off}">Ver receta</button><button class="btn" data-cambiar="${off}">Cambiar</button></div></article>`;
+      html+=`<article class="rec feat${recCls(x)}">${imgTag(x,'rimg')}<small>Elegido para ${when.toLowerCase()}</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div>${pr?`<div class="why">Adelanta ${vis}: ${esc(pr)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}" data-off="${off}">Ver receta</button><button class="btn" data-cambiar="${off}">Cambiar</button></div></article>`;
     }else{
       html+=(out.length?'<div class="recs">'+out.map(({o,lbl,why})=>optHTML(o,lbl,why,off,'Elegir')).join('')+'</div>':noMatch)
         +`<div class="row" style="margin-top:10px"><button class="btn" data-shuf="${off}">Otras ideas</button>${ch?`<button class="btn" data-cerrar="${off}">Mantener ${esc(byId(ch.dish).n)}</button>`:''}</div>`;
@@ -574,9 +581,13 @@ function render(){
 }
 const noMatch='<div class="empty">Ningún plato cumple todas esas preferencias. Quita alguna en el botón de preferencias.</div>';
 function prefBtn(off){const td=ymd(dayAt(off)),on=prefsOf(td).length;return `<button class="pref${on?' on':''}" data-pref="${off}">Preferencias: ${esc(prefLbl(td))}</button>`}
+const FOT=window.FOTOS||{};
+const fotoUrl=x=>{const f=x&&FOT[x.id];return f?f.u:''};
+const imgTag=(x,cls)=>{const u=fotoUrl(x);return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:''};
+const recCls=x=>fotoUrl(x)?' hasimg':'';
 function optHTML(o,lbl,why,off,cta){
   const pr=prepOf(o.x),vis=off===1?'hoy en la noche':'mañana';
-  return `<article class="rec opt"><small>${esc(lbl)}</small><h3>${esc(o.x.n)}</h3><div class="m2">${esc(o.x.c)} · ${o.x.t} min · ${esc(o.x.p)}</div><div class="why">${esc(why)}${pr&&off?' Requiere preparar desde '+vis+'.':''}</div><div class="row"><button class="btn fill" data-elegir="${off}|${esc(o.x.id)}">${cta}</button><button class="btn" data-ver="${esc(o.x.id)}" data-off="${off}">Ver receta</button></div></article>`;
+  return `<article class="rec opt${recCls(o.x)}">${imgTag(o.x,'rimg')}<small>${esc(lbl)}</small><h3>${esc(o.x.n)}</h3><div class="m2">${esc(o.x.c)} · ${o.x.t} min · ${esc(o.x.p)}</div><div class="why">${esc(why)}${pr&&off?' Requiere preparar desde '+vis+'.':''}</div><div class="row"><button class="btn fill" data-elegir="${off}|${esc(o.x.id)}">${cta}</button><button class="btn" data-ver="${esc(o.x.id)}" data-off="${off}">Ver receta</button></div></article>`;
 }
 let prefDay='',prefOff=0;
 function prefSheet(off){
@@ -614,7 +625,7 @@ function renderRecetas(){
   if(q)L=L.filter(x=>norm(x.n+' '+x.c+' '+x.p+' '+x.ing.join(' ')).includes(q));
   L=L.slice().sort((a,b)=>(b.ia?1:0)-(a.ia?1:0)||a.d-b.d||a.n.localeCompare(b.n));
   $('#rCount').textContent=L.length+(L.length===1?' receta':' recetas');
-  $('#rList').innerHTML=L.length?L.map(x=>{const e=h[x.id]||h['t:'+norm(x.n)];return `<button class="rcard" data-ver="${esc(x.id)}"><b>${esc(x.n)}</b><span>${esc(x.c)} · ${x.t} min · ${DIF[x.dif]||''}${x.ia?' · pedida a Claude':''}${e?' · la comiste hace '+e.last+' días':' · aún no la pruebas'}</span></button>`}).join(''):'<div class="empty">No hay recetas guardadas con eso. Pídesela a Claude aquí arriba.</div>';
+  $('#rList').innerHTML=L.length?L.map(x=>{const e=h[x.id]||h['t:'+norm(x.n)];return `<button class="rcard${recCls(x)}" data-ver="${esc(x.id)}">${imgTag(x,'th')}<b>${esc(x.n)}</b><span>${esc(x.c)} · ${x.t} min · ${DIF[x.dif]||''}${x.ia?' · pedida a Claude':''}${e?' · la comiste hace '+e.last+' días':' · aún no la pruebas'}</span></button>`}).join(''):'<div class="empty">No hay recetas guardadas con eso. Pídesela a Claude aquí arriba.</div>';
   if(q&&!$('#askDish').matches(':focus')&&!$('#askDish').dataset.touched)$('#askDish').value=$('#q').value;
   $('#askT').textContent=q&&!L.length?'No la tengo: pídesela a Claude':'¿No está aquí? Pide la receta';
 }
@@ -627,7 +638,9 @@ const whenTxt=off=>off===0?'hoy':off===1?'mañana':off===2?'pasado mañana':'';
 function showRecipe(id,off){
   const x=byId(id);if(!x)return;if(off===undefined||Number.isNaN(off))off=null;
   const e=history()[x.id];
+  const F=FOT[x.id];
   openSheet(`<h2>${esc(x.n)}</h2>
+  ${F?`<figure class="shimg">${imgTag(x,'')}<figcaption>Foto de referencia${F.ref?' ('+esc(F.ref)+')':''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(F.f)}" target="_blank" rel="noopener">${esc(F.a||'Wikimedia Commons')}</a></figcaption></figure>`:''}
   <div class="meta"><span>${esc(x.c)}</span><span>${esc(DL[x.d]||'')}</span><span>${x.t} min</span><span>${x.porc} porciones</span><span>${DIF[x.dif]||''}</span></div>
   <p class="muted">${e?'La has anotado '+e.n+(e.n===1?' vez':' veces')+'; la última hace '+e.last+' días.':'Aún no la has anotado en tu diario.'}${x.ia?' Receta generada por Claude: revisa cantidades y tiempos a tu gusto.':''}</p>
   <h3 style="margin:18px 0 8px;font-size:20px">Ingredientes</h3>
