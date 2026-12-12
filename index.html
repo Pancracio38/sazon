@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sazón</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a1c3e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sazón">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Aplicación móvil de cocina con un diario de comidas, un recomendador de platos y un recetario de cocina peruana y del mundo. Se anota el plato de cada día, la app sugiere qué cocinar mañana y pasado mañana, arma una lista de compras con lo que falta, evitando repeticiones y propone cosas nuevas según cuánto te has animado a explorar. Incluye recetas paso a paso y puede pedir recetas nuevas a Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d1719,#f3eef0);--soft:light-dark(#6e6468,#a99ea3);
+--line:light-dark(#ebe5e7,#2f282c);--card:light-dark(#f7f4f5,#1e191c);
+--brand:light-dark(#4a1c3e,#d9adcb);--band:light-dark(#4a1c3e,#2a1325);
+--pri:light-dark(#4a1c3e,#d9adcb);--onpri:light-dark(#ffffff,#1d1719);
+--gold:#c9952f;--serif:"DM Serif Display",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:400}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 40px}
+header h1{font-family:var(--serif);font-size:38px;letter-spacing:.3px}
+header p{margin:4px 0 0;opacity:.82;font-size:15px}
+.sync{font-size:12px;opacity:.6;margin-top:6px}
+section.view{display:none}section.view.on{display:block}
+h2{font-family:var(--serif);font-size:26px;margin:30px 0 14px}
+.radar{margin-top:-24px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px rgba(40,10,30,.08)}
+.radar .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.radar .top span{font-size:14px;color:var(--soft);font-weight:500}
+.radar b{font-family:var(--serif);font-weight:400;font-size:32px;color:var(--brand)}
+.meter{position:relative;height:6px;background:var(--line);border-radius:3px;margin:10px 0 8px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--brand);border-radius:3px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.radar p{margin:10px 0 0;font-size:15px}
+.recs{display:grid;gap:12px}
+.rec{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;background:var(--bg)}
+.rec.feat{background:var(--band);color:#fff;border-color:transparent}
+.rec small{font-size:13px;color:var(--soft);font-weight:500}
+.rec.feat small{color:rgba(255,255,255,.7)}
+.rec h3{font-family:var(--serif);font-size:28px}
+.rec .m2{font-size:14px;color:var(--soft)}
+.rec.feat .m2{color:rgba(255,255,255,.72)}
+.rec .why{font-size:15px;margin-bottom:6px}
+.rec.opt h3{font-size:23px}
+h2 .sub{font-family:Inter,sans-serif;font-size:15px;color:var(--soft);margin-left:4px}
+h3.ch{font-family:var(--serif);font-size:20px;margin:16px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.btn.fill{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.rec.feat .btn{border-color:rgba(255,255,255,.35);color:#fff}
+.rec.feat .btn.fill{background:#fff;color:#4a1c3e;border-color:#fff}
+.btn[disabled]{opacity:.5}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border-radius:12px;padding:10px 6px 10px 14px;display:flex;gap:6px;align-items:center}
+.item .t{flex:1}
+.item .t b{display:block;font-weight:600}
+.item .t span{font-size:14px;color:var(--soft)}
+.x{width:44px;height:44px;border:0;background:transparent;border-radius:10px;color:var(--soft);font-size:20px}
+.day{font-weight:600;font-size:14px;margin:18px 0 8px;color:var(--soft)}
+.day::first-letter{text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.1}
+.stat span{font-size:13px;color:var(--soft)}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
+.bar div{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--brand)}
+.search{display:flex;gap:8px;margin-top:-22px}
+.search input{flex:1;min-height:50px;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--bg);font-size:16px;box-shadow:0 10px 30px rgba(40,10,30,.08)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px}
+.chips button{flex:none;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.rcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:start;width:100%;display:grid;gap:2px}
+.rcard b{font-family:var(--serif);font-weight:400;font-size:21px}
+.rcard span{font-size:14px;color:var(--soft)}
+.ask{background:var(--card);border-radius:16px;padding:18px;margin-top:14px;display:grid;gap:10px}
+.ask h3{font-family:var(--serif);font-size:22px}
+.ask input{min-height:46px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--bg);font-size:16px}
+.muted{color:var(--soft);font-size:14px}
+.muted a{color:var(--brand);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;text-decoration:none;color:var(--soft);font-size:12px;font-weight:500;gap:3px}
+nav a svg{width:22px;height:22px}
+nav a{position:relative}
+.badge{position:absolute;top:7px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1d1719;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.sugg{display:grid;margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sugg:empty{display:none}
+.sugg button{min-height:44px;text-align:start;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:var(--bg);font-size:16px}
+.sugg button:last-child{border-bottom:0}
+.ci{display:flex;align-items:center;gap:4px}
+.ci label{flex:1}
+nav a[aria-current=page]{color:var(--brand);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));min-height:52px;padding:0 20px;border-radius:16px;border:0;background:var(--pri);color:var(--onpri);font-weight:600;font-size:16px;box-shadow:0 8px 24px rgba(40,10,30,.25);z-index:6}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(15,8,12,.5)}
+.sheet.on{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.panel h2{margin-top:6px;font-size:30px}
+.close{float:right;width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px;color:var(--soft)}
+label,.lbl{display:block;font-weight:600;margin:16px 0 6px;font-size:14px;color:var(--soft)}
+.f{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg);font-size:16px}
+textarea.f{min-height:70px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;color:var(--soft);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.det{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;min-height:36px}
+.tag{background:var(--card);border-radius:99px;padding:5px 12px;font-size:14px}
+.link{border:0;background:none;color:var(--brand);font-weight:600;min-height:36px;padding:0 6px;font-size:14px}
+.stars{display:flex;gap:2px}
+.stars button{width:44px;height:44px;border:0;background:transparent;font-size:28px;color:var(--line);padding:0}
+.stars button.on{color:var(--gold)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.meta span{background:var(--card);border-radius:99px;padding:4px 12px;font-size:14px}
+.ing{list-style:none;padding:0;margin:0;display:grid}
+.ing li{border-bottom:1px solid var(--line)}
+.ing label{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:0;padding:10px 0;font-size:16px;color:var(--ink)}
+.ing input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--brand)}
+.ing input:checked+span{text-decoration:line-through;color:var(--soft)}
+.panel h3{font-family:var(--serif);font-size:22px;margin:24px 0 8px}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;display:grid;gap:14px;margin:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px}
+ol.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;color:var(--brand);line-height:1.2}
+.tip{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:18px;font-size:15px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:30;display:none;gap:12px;align-items:center;max-width:92vw;font-size:15px}
+.toast.on{display:flex}
+.toast button{background:transparent;border:0;color:var(--gold);font-weight:700;min-height:36px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--soft);font-size:15px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Sazón</h1>
+  <p id="hoyTxt">¿Qué cocinamos hoy?</p>
+  <div class="sync" id="sync">Guardando en este equipo</div>
+</div></header>
+
+<section class="view" id="v-hoy">
+  <div class="radar"><div class="wrap"><div class="box">
+    <div class="top"><span>Tu radar de aventura</span><b id="rA">1.0</b></div>
+    <div class="meter"><i id="rBar" style="width:33%"></i></div>
+    <div class="scale"><span>Limeña</span><span>Regiones</span><span>Latino</span><span>Del mundo</span></div>
+    <p id="rTxt"></p>
+  </div></div></div>
+  <div class="wrap">
+    <h2>Hoy</h2>
+    <div id="hoyCard"></div>
+    <div id="plan"></div>
+  </div>
+</section>
+
+<section class="view" id="v-diario"><div class="wrap">
+  <h2>Últimos 30 días</h2>
+  <div class="stats" id="stats"></div>
+  <div class="bars" id="protBars"></div>
+  <p class="muted" id="repTxt"></p>
+  <h2>Tu diario</h2>
+  <div id="diario"></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="mas" hidden>Ver más días</button></div>
+</div></section>
+
+<section class="view" id="v-recetas"><div class="wrap">
+  <form class="search" id="sForm"><input id="q" type="search" placeholder="¿Qué quieres cocinar?" aria-label="Buscar receta" autocomplete="off"></form>
+  <div class="chips" id="chips"></div>
+  <div class="ask" id="ask">
+    <h3 id="askT">¿No está aquí? Pide la receta</h3>
+    <input id="askDish" placeholder="Ej. ají de langostinos, risotto, mole…" aria-label="Plato">
+    <input id="askNote" placeholder="Detalles (opcional): para 2, sin horno, poco picante…" aria-label="Detalles">
+    <div class="row"><button class="btn" id="askBtn">Pedir receta a Claude</button></div>
+    <span class="muted" id="askMsg"></span>
+  </div>
+  <h2 id="rCount">Recetas</h2>
+  <div class="list" id="rList"></div>
+</div></section>
+
+<section class="view" id="v-compras"><div class="wrap">
+  <form class="search" id="cForm"><input id="cNew" placeholder="Añadir algo a la lista…" aria-label="Añadir a la lista" autocomplete="off"><button class="btn" type="submit" style="background:var(--gold);border-color:var(--gold);color:#1d1719">Añadir</button></form>
+  <h2 id="cCount">Por comprar</h2>
+  <div id="cList"></div>
+  <div class="row" style="margin-top:14px" id="cActs"><button class="btn" data-copiar>Copiar lista</button><button class="btn" data-limpiar>Quitar lo comprado</button></div>
+</div></section>
+
+<button class="fab" id="fab">+ Anotar comida</button>
+
+<nav>
+  <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Hoy</a>
+  <a href="#diario" data-v="diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Diario</a>
+  <a href="#recetas" data-v="recetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/><path d="M9 8h6"/></svg>Recetas</a>
+  <a href="#compras" data-v="compras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Compras<span class="badge" id="badge" hidden></span></a>
+</nav>
+
+<div class="sheet" id="sh"><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tBtn" hidden>Deshacer</button></div>
+
+<script>
+{
+/* ---------- Recetario base ----------
+ d = distancia de la cocina casera peruana: 0 casero peruano, 1 peruano regional/menos frecuente, 2 latino o fusión cercana, 3 del mundo */
+const RAW=[
+['lomo-saltado','Lomo saltado','Criolla',0,'res','salteado',30,4,2,'600 g de lomo o bistec en tiras|2 cebollas rojas en gajos|3 tomates en gajos|1 ají amarillo en tiras|3 dientes de ajo picados|3 cdas de sillao|2 cdas de vinagre tinto|Culantro picado|Papas amarillas fritas en bastón|Arroz blanco|Sal, pimienta y comino','Sazona la carne con sal, pimienta, comino y ajo.|Calienta la sartén o wok hasta que humee y dora la carne en tandas, 1–2 minutos a fuego muy alto; retírala.|En la misma sartén saltea la cebolla y el ají 1 minuto: deben quedar crocantes.|Regresa la carne, añade el tomate, el vinagre por el borde y el sillao; saltea 30 segundos.|Apaga, agrega culantro y mezcla con las papas fritas o sírvelas al costado, con arroz.','Fuego alto y sartén sin llenar: si se acumula jugo, la carne se sancocha en vez de saltearse.'],
+['aji-de-gallina','Ají de gallina','Criolla',0,'pollo','guiso',60,5,2,'1 pechuga de gallina o pollo (~800 g)|4 ajíes amarillos o 4 cdas de pasta|1 cebolla roja picada fina|3 dientes de ajo|5 panes de molde remojados en leche|1 tarro de leche evaporada|50 g de pecanas o nueces|50 g de parmesano rallado|Papas sancochadas|Huevos duros y aceitunas de botija|Arroz blanco','Sancocha la pechuga en agua con sal 25 minutos; deshilacha y guarda el caldo.|Licúa el pan remojado con la leche y el ají amarillo desvenado.|Aderezo: cebolla, ajo, sal, pimienta y comino a fuego medio hasta que la cebolla esté transparente.|Agrega lo licuado y cocina moviendo 10 minutos; afloja con caldo si espesa demasiado.|Añade el pollo, las pecanas molidas y el parmesano; cocina 5 minutos más.|Sirve sobre papas, con arroz, medio huevo y una aceituna.','Blanquea el ají amarillo tres veces en agua hirviendo si lo quieres menos picante.'],
+['arroz-con-pollo','Arroz con pollo','Criolla',0,'pollo','arroz',60,4,2,'4 presas de pollo|2 tazas de arroz|1 atado de culantro licuado con ½ taza de agua|1 cebolla roja picada|3 dientes de ajo|2 cdas de ají amarillo en pasta|1 pimiento rojo en tiras|1 taza de arvejas|1 zanahoria en cubos|1 choclo desgranado|½ taza de cerveza negra (opcional)|3 tazas de caldo','Sazona y dora las presas en una olla; retíralas.|En la misma olla haz el aderezo de cebolla, ajo y ají amarillo; añade el culantro licuado y cocina 5 minutos.|Regresa el pollo con la cerveza y el caldo; cocina tapado 20 minutos.|Retira las presas, deja unas 3 ½ tazas de líquido y agrega arroz, arvejas, zanahoria, choclo y pimiento.|Pon las presas encima, tapa y cocina a fuego bajo 20 minutos.|Sirve con salsa criolla.',''],
+['ceviche','Ceviche de pescado','Limeña',0,'pescado','crudo',25,4,2,'800 g de pescado blanco muy fresco en cubos|20 limones recién exprimidos|1 cebolla roja en pluma fina|1 ají limo picado|Culantro picado|Sal y pimienta|Camote y choclo sancochados|Lechuga y cancha','Lava la cebolla en agua con hielo y escúrrela.|Sazona el pescado con sal, pimienta y ají limo.|Exprime los limones sin apretar demasiado para que no amargue y viértelos sobre el pescado.|Agrega culantro y un cubo de hielo; deja 2 a 5 minutos.|Corona con la cebolla y sirve de inmediato con camote, choclo y cancha.','Todo debe estar bien frío y el limón se exprime en el momento.'],
+['tallarines-verdes','Tallarines verdes con bistec','Criolla',0,'res','pasta',40,4,1,'500 g de tallarín|2 tazas de hojas de albahaca|1 taza de espinaca|100 g de queso fresco|½ taza de leche evaporada|¼ taza de pecanas o maní (opcional)|1 diente de ajo|¼ taza de aceite|4 bisteces','Blanquea espinaca y albahaca 30 segundos y pásalas a agua con hielo.|Licúa las hojas con queso, leche, ajo, aceite y frutos secos hasta una crema lisa.|Cuece el tallarín al dente.|Calienta la salsa a fuego bajo, sin hervir, y mezcla con la pasta.|Sirve con el bistec a la plancha o apanado y papa sancochada.',''],
+['seco-de-res','Seco de res con frejoles','Criolla',0,'res','guiso',120,5,2,'1 kg de asado de tira o malaya en trozos|1 atado grande de culantro licuado|1 cebolla roja picada|4 dientes de ajo|2 cdas de ají amarillo|1 cda de ají panca|½ taza de chicha de jora o cerveza negra|2 zanahorias|1 taza de arvejas|Frejoles canarios cocidos|Arroz blanco','Sella la carne sazonada y retírala.|Haz el aderezo con cebolla, ajo, ají amarillo y panca, 10 minutos.|Agrega el culantro licuado, cocina 5 minutos y añade la chicha.|Regresa la carne, cubre con agua y cocina a fuego bajo 1 h 30 min.|Añade zanahoria y arvejas en los últimos 20 minutos.|Sirve con frejoles, arroz y salsa criolla.',''],
+['arroz-chaufa','Arroz chaufa de pollo','Chifa',0,'pollo','salteado',25,4,1,'4 tazas de arroz cocido del día anterior|300 g de pollo en cubos|3 huevos|1 atado de cebolla china picada|1 cda de kion picado|2 dientes de ajo|3 cdas de sillao|1 cdita de aceite de ajonjolí|Sal y pimienta','Saltea el pollo sazonado en el wok bien caliente; retíralo.|Haz una tortilla con los huevos y córtala en tiras.|Saltea ajo y kion unos segundos, agrega el arroz y saltea a fuego alto.|Añade el pollo, la tortilla, el sillao y la parte blanca de la cebolla china.|Termina con la parte verde y el aceite de ajonjolí.','El arroz frío y seco evita que se apelmace.'],
+['papa-huancaina','Papa a la huancaína','Criolla',0,'vegetariano','frío',25,4,1,'1 kg de papa amarilla o blanca sancochada|4 ajíes amarillos desvenados|200 g de queso fresco|½ taza de leche evaporada|4 galletas de soda|¼ taza de aceite|1 diente de ajo|Huevos duros, aceitunas y lechuga','Saltea el ají amarillo en trozos con el ajo 2 minutos.|Licúa con el queso, la leche, las galletas y el aceite hasta una crema espesa; ajusta la sal.|Corta la papa en rodajas gruesas sobre hojas de lechuga.|Cubre con la salsa y decora con huevo y aceituna.',''],
+['causa-limena','Causa limeña','Criolla',0,'pollo','frío',45,6,2,'1 kg de papa amarilla|3 cdas de ají amarillo en pasta|Jugo de 3 limones|¼ taza de aceite|2 tazas de pollo deshilachado o atún|½ taza de mayonesa|1 palta en láminas|Huevo duro y aceitunas','Sancocha la papa, pélala y prénsala aún caliente.|Deja enfriar y amasa con ají amarillo, limón, aceite y sal hasta que quede suave.|Mezcla el pollo o atún con mayonesa.|Arma capas en un molde: masa, relleno, palta y masa.|Refrigera 30 minutos y decora con huevo y aceituna.',''],
+['estofado-pollo','Estofado de pollo','Criolla',0,'pollo','guiso',50,4,1,'4 presas de pollo|1 cebolla roja picada|3 dientes de ajo|2 tomates licuados|1 cda de ají panca|2 zanahorias en rodajas|1 taza de arvejas|4 papas amarillas en mitades|1 hoja de laurel|½ taza de vino tinto (opcional)','Dora el pollo sazonado y retíralo.|Aderezo de cebolla, ajo y panca; añade el tomate y el laurel y cocina 10 minutos.|Regresa el pollo con el vino y 1 taza de agua; cocina 15 minutos.|Agrega zanahoria, papas y arvejas hasta que la papa esté tierna.|Sirve con arroz blanco.',''],
+['pollo-brasa','Pollo a la brasa al horno','Criolla',0,'pollo','horno',90,4,2,'1 pollo entero|4 cdas de sillao|2 cdas de ají panca|1 cda de comino|4 dientes de ajo molidos|1 cdita de romero o huacatay seco|Jugo de 2 limones|½ taza de cerveza negra|Papas fritas y ensalada','Mezcla sillao, ají panca, comino, ajo, hierbas, limón y cerveza.|Marina el pollo por dentro y por fuera mínimo 4 horas, ideal toda la noche.|Hornea a 200 °C unos 75 minutos, bañándolo con su jugo cada 20 minutos.|Deja reposar 10 minutos antes de trozar.|Sirve con papas fritas, ensalada y cremas.','Marínalo la noche anterior: es la mitad del sabor.'],
+['sopa-criolla','Sopa criolla','Criolla',0,'res','sopa',35,4,1,'250 g de carne de res picada fina|1 cebolla roja picada|2 dientes de ajo|1 tomate picado|1 cda de ají panca|100 g de fideo cabello de ángel|1 taza de leche evaporada|4 huevos|Orégano seco|6 tazas de agua o caldo|Pan tostado','Haz un aderezo con cebolla, ajo, tomate y ají panca.|Agrega la carne y saltea hasta que cambie de color.|Vierte el caldo; al hervir, añade el fideo.|Con el fideo cocido, agrega la leche y escalfa los huevos dentro.|Sirve con orégano y pan tostado.',''],
+['aguadito','Aguadito de pollo','Criolla',0,'pollo','sopa',50,5,1,'4 presas de pollo|1 atado de culantro licuado|1 cebolla roja picada|3 dientes de ajo|2 cdas de ají amarillo|1 taza de arroz|1 taza de arvejas|1 zanahoria en cubos|1 pimiento rojo|1 choclo en rodajas|8 tazas de agua','Dora las presas y retíralas.|Aderezo de cebolla, ajo y ají amarillo; añade el culantro y cocina 5 minutos.|Regresa el pollo, agrega el agua y cocina 20 minutos.|Añade arroz, zanahoria, choclo y pimiento; cocina 15 minutos.|Agrega las arvejas los últimos 5 minutos y sirve con limón.',''],
+['chicharron-cerdo','Chicharrón de cerdo con camote','Criolla',0,'cerdo','frito',90,4,1,'1 kg de panceta o costilla de cerdo en trozos|Agua y sal|2 dientes de ajo|Camote frito o sancochado|Salsa criolla|Pan francés (opcional)','Pon el cerdo en una olla con agua apenas cubriendo, sal y ajo.|Cocina a fuego medio hasta que el agua se evapore, unos 50 minutos.|Deja que se fría en su propia grasa, volteando, hasta dorar.|Sirve con camote y salsa criolla.',''],
+['tacu-tacu','Tacu tacu con apanado','Criolla',0,'res','frito',40,4,2,'2 tazas de frejoles canarios cocidos|2 tazas de arroz cocido|1 cebolla picada|2 dientes de ajo|1 cda de ají amarillo|Orégano|4 bisteces apanados|Huevos y plátano frito (opcional)','Haz un aderezo con cebolla, ajo y ají amarillo.|Agrega los frejoles, algunos machacados, y el arroz; mezcla bien.|Forma una tortilla gruesa en la sartén con aceite y dórala por ambos lados dándole forma de almohada.|Sirve con el apanado, huevo y plátano frito.','Es la mejor forma de usar el arroz y los frejoles que sobraron.'],
+['arroz-mariscos','Arroz con mariscos','Limeña',0,'mariscos','arroz',45,4,2,'500 g de mariscos mixtos|2 tazas de arroz|1 cebolla roja|3 dientes de ajo|2 cdas de ají panca|1 cda de ají amarillo|1 pimiento rojo|½ taza de vino blanco|1 taza de arvejas|Parmesano y culantro|4 tazas de caldo de pescado','Saltea los mariscos 1 minuto y retíralos.|Aderezo con cebolla, ajo, ajíes y pimiento; añade el vino.|Agrega el arroz, mezcla y vierte el caldo; cocina 15 minutos.|Incorpora los mariscos y las arvejas, 3 minutos más: debe quedar húmedo.|Termina con parmesano y culantro; sirve con salsa criolla.',''],
+['pollo-sillao','Pollo al sillao','Chifa',0,'pollo','salteado',35,4,1,'600 g de pollo en trozos|4 cdas de sillao|1 cda de azúcar|1 cda de kion picado|3 dientes de ajo|1 cebolla china|1 cda de chuño|1 taza de caldo','Dora el pollo en wok o sartén.|Agrega ajo y kion y saltea unos segundos.|Añade sillao, azúcar y caldo; cocina tapado 15 a 20 minutos.|Espesa con el chuño disuelto en agua fría.|Termina con cebolla china y sirve con arroz.',''],
+['lentejas','Lentejas con arroz y pescado frito','Criolla',0,'pescado','guiso',50,4,1,'2 tazas de lentejas|1 cebolla picada|2 dientes de ajo|1 tomate|1 zanahoria rallada|1 cda de ají panca|Comino y orégano|4 filetes de pescado o huevos fritos|Arroz blanco y salsa criolla','Cocina las lentejas en agua sin sal unos 25 minutos.|Haz un aderezo con cebolla, ajo, tomate, ají y zanahoria.|Agrega las lentejas con un poco de su agua y cocina 15 minutos hasta espesar; sala al final.|Sirve con arroz, pescado frito y salsa criolla.',''],
+['tortilla-verduras','Tortilla de verduras','Casera',0,'huevo','frito',20,3,1,'5 huevos|1 zanahoria rallada|1 taza de vainitas picadas|½ cebolla|1 tomate|Cebolla china|1 cda de harina|Sal y pimienta|Arroz blanco','Saltea cebolla, zanahoria y vainitas 5 minutos.|Bate los huevos con la harina, sal y pimienta; agrega las verduras y el tomate.|Fríe en porciones o una grande, dorando ambos lados.|Sirve con arroz y salsa criolla.',''],
+['sudado-pescado','Sudado de pescado','Criolla',0,'pescado','guiso',30,4,1,'4 filetes o postas de pescado|1 cebolla roja en gajos|2 tomates en gajos|1 ají amarillo en tiras|3 dientes de ajo|½ taza de chicha de jora o cerveza|Culantro|Yuca sancochada y arroz','Haz un aderezo ligero con ajo y ají.|Acomoda el pescado sazonado y cúbrelo con cebolla y tomate.|Vierte la chicha y un poco de caldo; tapa y cocina 10 a 12 minutos.|Añade culantro y sirve con yuca y arroz.',''],
+['carapulcra','Carapulcra','Chincha',1,'cerdo','guiso',120,5,2,'300 g de papa seca|500 g de cerdo en trozos|1 cebolla|4 dientes de ajo|3 cdas de ají panca|50 g de maní tostado molido|1 trocito de chocolate bitter|Clavo de olor y canela|½ taza de vino tinto o pisco|Caldo','Tuesta la papa seca en sartén y remójala 1 hora.|Dora el cerdo y retíralo; aderezo de cebolla, ajo, panca y especias.|Agrega la papa seca escurrida, el cerdo y caldo; cocina a fuego bajo moviendo para que no se pegue, una hora.|Añade maní, chocolate y vino en los últimos 15 minutos.|Se sirve tradicionalmente con sopa seca.',''],
+['cau-cau','Cau cau','Criolla',0,'res','guiso',150,5,2,'800 g de mondongo limpio|500 g de papa blanca en cubos|1 cebolla|3 dientes de ajo|3 cdas de ají amarillo|1 cdita de palillo (cúrcuma)|Hierbabuena|1 taza de arvejas|Arroz blanco','Hierve el mondongo con sal hasta que esté tierno (1 h 30, o 40 min en olla a presión) y córtalo en cubos.|Aderezo de cebolla, ajo, ají amarillo y palillo.|Agrega el mondongo, la papa y un poco de caldo; cocina hasta que la papa se deshaga un poco.|Añade arvejas y hierbabuena picada al final y sirve con arroz.',''],
+['olluquito','Olluquito con charqui','Sierra',1,'res','guiso',45,4,1,'1 kg de olluco en tiras finas|150 g de charqui o carne de res picada|1 cebolla|3 dientes de ajo|2 cdas de ají panca|Perejil|Arroz','Remoja y sancocha el charqui y deshiláchalo, o usa carne fresca.|Aderezo con cebolla, ajo y ají panca.|Agrega la carne y el olluco sin lavarlo después de cortar; cocina tapado a fuego bajo, sin agua, 20 minutos.|Termina con perejil y sirve con arroz.',''],
+['adobo','Adobo arequipeño','Arequipa',1,'cerdo','guiso',75,4,1,'1 kg de cerdo en trozos|1 taza de chicha de jora|4 cdas de ají panca|1 cabeza de ajo molida|1 cda de comino|Orégano y pimienta|2 cebollas rojas en gajos gruesos|Pan de tres puntas o arroz','Marina el cerdo con chicha, ají panca, ajo, comino y orégano mínimo 4 horas, ideal toda la noche.|Coloca el cerdo con su marinada y las cebollas en una olla.|Cocina tapado a fuego bajo 1 hora hasta que esté tierno.|Sirve con pan.','Es el desayuno de domingo en Arequipa.'],
+['rocoto-relleno','Rocoto relleno','Arequipa',1,'res','horno',90,6,3,'6 rocotos|300 g de carne picada|1 cebolla|2 dientes de ajo|1 cda de ají panca|50 g de maní|2 huevos duros|Pasas y aceitunas|200 g de queso andino|1 taza de leche|1 huevo','Corta la tapa de los rocotos y retira venas y semillas.|Hiérvelos 3 veces en agua con azúcar y vinagre, cambiando el agua cada vez.|Prepara el relleno: aderezo, carne, maní, pasas, aceitunas y huevo picado.|Rellena, pon una tajada de queso, baña con la leche batida con huevo y tapa.|Hornea a 180 °C por 30 minutos.',''],
+['chupe-camarones','Chupe de camarones','Arequipa',1,'mariscos','sopa',60,4,2,'500 g de camarones o langostinos|1 cebolla|3 dientes de ajo|1 cda de ají panca|1 tomate|½ taza de arroz|4 papas amarillas|1 choclo|1 taza de habas o arvejas|1 taza de leche evaporada|150 g de queso fresco|4 huevos|Huacatay u orégano','Separa colas y cabezas; hierve las cabezas 15 minutos y cuela el caldo.|Aderezo con cebolla, ajo, tomate y panca; vierte el caldo.|Añade arroz, papas, choclo y habas; cocina 15 minutos.|Agrega los camarones, la leche y el queso, y escalfa los huevos dentro.|Termina con huacatay.',''],
+['juane','Juane de gallina','Selva',1,'pollo','vapor',120,4,3,'4 presas de gallina o pollo|3 tazas de arroz|1 cebolla|4 dientes de ajo|1 cdita de palillo (cúrcuma)|Sacha culantro|4 huevos (2 crudos y 2 duros)|Aceitunas|Hojas de bijao o de plátano|Comino y orégano','Cocina las presas en un aderezo de cebolla, ajo, palillo y especias con agua; guarda el caldo.|Cocina el arroz con ese caldo, algo húmedo, y mézclalo con 2 huevos batidos.|Sobre hojas en cruz pon arroz, una presa, medio huevo duro y aceituna; cierra como bolsa y amarra.|Hierve los juanes en agua 45 minutos.|Sirve con ensalada de cocona.',''],
+['tacacho','Tacacho con cecina','Selva',1,'cerdo','frito',40,4,2,'6 plátanos verdes|200 g de manteca o chicharrón picado|400 g de cecina|Sal|Ensalada de cocona (opcional)','Asa o fríe los plátanos en trozos hasta que estén suaves.|Machácalos calientes con la manteca o el chicharrón y sala.|Forma bolas compactas.|Fríe o asa la cecina hasta dorar y sirve junto al tacacho.',''],
+['pescado-macho','Pescado a lo macho','Limeña',0,'pescado','frito',40,4,2,'4 filetes de pescado blanco|300 g de mariscos mixtos|1 cebolla|3 dientes de ajo|2 cdas de ají panca|1 cda de ají amarillo|1 tomate|½ taza de vino blanco|1 taza de caldo de pescado|1 cda de harina|Culantro|Yuca y arroz','Enharina el pescado, fríelo y resérvalo.|Aderezo con cebolla, ajo, ajíes y tomate.|Agrega vino, caldo y mariscos; cocina 3 minutos.|Espesa ligeramente con la harina disuelta y termina con culantro.|Baña el pescado con la salsa; sirve con yuca y arroz.',''],
+['jalea','Jalea mixta','Limeña',0,'mariscos','frito',40,4,2,'400 g de pescado en tiras|400 g de mariscos|Harina y chuño|Yuca sancochada y frita|Salsa criolla|Salsa tártara|Aceite para freír','Seca y sazona el pescado y los mariscos.|Pásalos por harina mezclada con chuño.|Fríe en aceite bien caliente, en tandas, hasta dorar.|Sirve sobre yuca frita con salsa criolla y tártara.',''],
+['ocopa','Ocopa arequipeña','Arequipa',1,'vegetariano','frío',30,4,1,'3 ajíes mirasol|1 cebolla roja|2 dientes de ajo|1 atado de huacatay|50 g de maní tostado|150 g de queso fresco|4 galletas de soda|½ taza de leche|Papas sancochadas, huevos y aceitunas','Tuesta los ajíes, la cebolla y el ajo en sartén seca.|Licúa con huacatay, maní, queso, galletas y leche hasta una crema.|Ajusta sal y espesor.|Sirve sobre papas con huevo y aceituna.',''],
+['pachamanca-olla','Pachamanca a la olla','Sierra',1,'cerdo','guiso',150,6,3,'500 g de cerdo|4 presas de pollo|300 g de cordero o res|1 atado de huacatay|Hierbabuena y culantro|4 cdas de ají panca|1 cabeza de ajo|Chicha de jora|Papas, camotes, habas y humitas|Hojas de plátano','Licúa huacatay, hierbas, ají panca, ajo, chicha y sal; marina las carnes al menos 4 horas.|Forra el fondo de una olla grande con hojas y coloca papas y camotes.|Encima las carnes con su marinada, luego habas y humitas; cubre con más hojas.|Tapa bien y cocina a fuego bajo 1 h 30 min sin destapar.|Sirve con ají de huacatay.',''],
+['tiradito','Tiradito al ají amarillo','Nikkei',0,'pescado','crudo',20,4,2,'600 g de pescado blanco en láminas|Jugo de 12 limones|2 cdas de ají amarillo en pasta|1 diente de ajo|1 cdita de kion rallado|Sal|Culantro, camote y choclo','Licúa limón, ají amarillo, ajo, kion y sal.|Dispón las láminas de pescado en un plato frío y sálalas.|Baña con la salsa justo antes de servir.|Decora con culantro y acompaña con camote y choclo.',''],
+['menestron','Menestrón','Criolla',0,'res','sopa',75,6,2,'400 g de carne de res con hueso|1 taza de albahaca y ½ de espinaca|50 g de queso fresco|Zanahoria, vainita, zapallo y col en trozos|1 choclo|2 papas|1 taza de habas|1 taza de macarrones|Frejoles blancos cocidos','Cocina la carne en agua con sal 40 minutos para el caldo.|Agrega choclo, zanahoria, papa y zapallo; cocina 15 minutos.|Añade macarrones, habas, vainita, col y frejoles.|Licúa albahaca, espinaca y queso con un poco de caldo y añádelo al final.',''],
+['cuy-chactado','Cuy chactado','Arequipa',1,'cuy','frito',50,2,2,'2 cuyes limpios y abiertos|4 dientes de ajo molidos|1 cdita de comino|Sal y pimienta|Harina de maíz|Aceite|Papas sancochadas y ensalada de cebolla con rocoto','Sazona los cuyes con ajo, comino, sal y pimienta y deja 2 horas.|Pásalos por harina de maíz.|Fríelos en abundante aceite aplastándolos con una tapa pesada para que queden crujientes.|Sirve con papas y la ensalada.',''],
+['tacos-pastor','Tacos al pastor','Mexicana',2,'cerdo','parrilla',60,4,2,'800 g de cerdo en filetes delgados|3 chiles guajillo o 2 cdas de ají panca|2 cdas de achiote|½ taza de jugo de piña|2 cdas de vinagre|3 dientes de ajo|Comino y orégano|Tortillas de maíz|Piña, cebolla y culantro picados|Limón','Hidrata los chiles en agua caliente y licúalos con achiote, piña, vinagre, ajo y especias.|Marina el cerdo mínimo 2 horas.|Cocínalo en sartén o parrilla bien caliente hasta dorar y pícalo.|Saltea rodajas de piña hasta caramelizar.|Sirve en tortillas calientes con piña, cebolla, culantro y limón.','El ají panca reemplaza bien al guajillo.'],
+['arepas','Arepas reina pepiada','Venezolana',2,'pollo','plancha',40,4,1,'2 tazas de harina de maíz precocida|2 ½ tazas de agua tibia|Sal|2 tazas de pollo deshilachado|2 paltas maduras|¼ taza de mayonesa|½ cebolla picada fina|Culantro y limón','Mezcla agua y sal, añade la harina poco a poco y amasa hasta que no se pegue; reposa 5 minutos.|Forma discos de 1,5 cm y dóralos en sartén 6 minutos por lado.|Machaca la palta con mayonesa, limón, cebolla y culantro y mezcla con el pollo.|Abre las arepas y rellénalas.',''],
+['lasana','Lasaña boloñesa','Italiana',2,'res','horno',90,6,2,'12 láminas de lasaña|500 g de carne molida|1 cebolla|2 dientes de ajo|1 zanahoria|800 g de tomate triturado|Orégano y albahaca|50 g de mantequilla y 50 g de harina|750 ml de leche|Nuez moscada|200 g de mozzarella|50 g de parmesano','Sofríe cebolla, zanahoria y ajo; dora la carne, añade tomate y hierbas y cocina 30 minutos.|Bechamel: derrite la mantequilla, agrega la harina 1 minuto y luego la leche batiendo hasta espesar; sal y nuez moscada.|Arma capas de salsa, láminas, bechamel y mozzarella; termina con bechamel y parmesano.|Hornea a 180 °C por 40 minutos y reposa 10 antes de cortar.',''],
+['carbonara','Espagueti a la carbonara','Italiana',2,'cerdo','pasta',25,4,2,'400 g de espagueti|150 g de panceta o tocino en tiras|3 yemas y 1 huevo|60 g de parmesano o pecorino|Pimienta negra recién molida|Sal','Cuece la pasta al dente y guarda una taza del agua.|Dora la panceta en sartén sin aceite.|Bate yemas, huevo, queso y bastante pimienta.|Fuera del fuego mezcla pasta, panceta y huevo con un poco del agua, moviendo rápido hasta lograr una crema sin que cuaje.|Sirve con más queso y pimienta.','La original no lleva crema: la cremosidad viene del huevo y el queso.'],
+['empanadas','Empanadas de carne al horno','Argentina',2,'res','horno',75,12,2,'12 tapas de empanada|500 g de carne picada a cuchillo|2 cebollas|1 pimiento rojo|2 cebollas chinas|Comino y pimentón|2 huevos duros|Aceitunas|1 huevo para pintar','Sofríe cebolla y pimiento, agrega la carne y las especias, cocina 10 minutos y deja enfriar.|Añade cebolla china, huevo picado y aceitunas.|Rellena las tapas y ciérralas con repulgue.|Pinta con huevo y hornea a 200 °C por 20 minutos.',''],
+['moqueca','Moqueca de pescado','Brasileña',2,'pescado','guiso',40,4,2,'700 g de pescado firme en trozos|Jugo de 1 limón|1 cebolla en rodajas|2 pimientos en rodajas|2 tomates en rodajas|3 dientes de ajo|400 ml de leche de coco|2 cdas de aceite con achiote|Culantro|Arroz blanco','Marina el pescado con limón, ajo y sal 15 minutos.|En una olla ancha haz capas de cebolla, pimiento, tomate y pescado, y repite.|Vierte la leche de coco y el aceite con achiote.|Cocina tapado a fuego medio 15 a 20 minutos sin mover.|Termina con culantro y sirve con arroz.',''],
+['curry-verde','Curry verde de pollo','Tailandesa',3,'pollo','guiso',35,4,2,'500 g de pollo en tiras|2 a 3 cdas de pasta de curry verde|400 ml de leche de coco|1 berenjena o zucchini en cubos|1 pimiento|1 cda de salsa de pescado|1 cdita de azúcar|Albahaca|Arroz','Fríe la pasta de curry en un poco de la crema de coco 2 minutos hasta que perfume.|Agrega el pollo y séllalo.|Vierte el resto de la leche de coco, la salsa de pescado y el azúcar.|Añade las verduras y cocina 10 minutos.|Termina con albahaca y sirve con arroz.','Sin pasta de curry: licúa ají limo, ajo, kion, hierba luisa, culantro y comino.'],
+['ramen','Ramen shoyu casero','Japonesa',3,'cerdo','sopa',60,4,2,'1,5 l de caldo de pollo|3 cdas de sillao|1 cda de mirin o azúcar|1 trozo de kion y 2 ajos|4 porciones de fideos para ramen o tallarín delgado|300 g de panceta en láminas|4 huevos|Cebolla china y nori','Cocina los huevos 6 ½ minutos, enfríalos, pélalos y marínalos en sillao con agua 1 hora.|Calienta el caldo con kion y ajo 20 minutos, cuela y sazona con sillao y mirin.|Dora el cerdo en sartén con un poco de sillao.|Cuece los fideos aparte.|En cada tazón pon fideos, caldo, cerdo, medio huevo, cebolla china y nori.',''],
+['shakshuka','Shakshuka','Medio Oriente',3,'huevo','guiso',30,3,1,'6 huevos|1 cebolla|1 pimiento rojo|3 dientes de ajo|800 g de tomate triturado|1 cdita de comino|1 cdita de pimentón|Ají al gusto|Perejil o culantro|Queso fresco|Pan','Sofríe cebolla y pimiento 8 minutos; añade ajo y especias.|Agrega el tomate y cocina 10 minutos hasta espesar.|Haz huecos y rompe los huevos en ellos.|Tapa y cocina 6 a 8 minutos hasta que la clara cuaje.|Termina con hierbas y queso; sirve con pan.',''],
+['tikka-masala','Pollo tikka masala','India',3,'pollo','guiso',60,4,2,'700 g de pollo en cubos|1 taza de yogur natural|2 cdas de garam masala|1 cdita de cúrcuma|1 cdita de comino|1 cebolla|3 dientes de ajo y 1 cda de kion|400 g de tomate triturado|½ taza de crema de leche|Culantro|Arroz','Marina el pollo con yogur, la mitad de las especias, ajo y sal una hora.|Dóralo en sartén muy caliente o al horno.|Sofríe cebolla, ajo, kion y el resto de especias; añade el tomate y cocina 15 minutos.|Agrega la crema y el pollo y cocina 10 minutos.|Termina con culantro y sirve con arroz.',''],
+['falafel','Falafel con hummus','Medio Oriente',3,'vegetariano','frito',45,4,2,'2 tazas de garbanzos secos remojados 12 h, sin cocer|1 cebolla|4 dientes de ajo|1 taza de perejil y culantro|1 cdita de comino|1 cdita de polvo de hornear|2 tazas de garbanzos cocidos|3 cdas de tahini|Limón y aceite de oliva|Pan pita, tomate y pepino','Procesa los garbanzos remojados con cebolla, ajo, hierbas y comino hasta una pasta granulada; agrega polvo de hornear y sal.|Forma bolitas y fríelas a 175 °C 3 a 4 minutos.|Licúa los garbanzos cocidos con tahini, limón, ajo, aceite y agua fría para el hummus.|Sirve en pan pita con hummus, tomate y pepino.','Los garbanzos deben ir remojados pero crudos, o los falafel se deshacen.'],
+['bibimbap','Bibimbap','Coreana',3,'res','salteado',50,4,2,'4 tazas de arroz cocido|300 g de res en tiras finas|Sillao, ajo, azúcar y aceite de ajonjolí|1 zanahoria en juliana|1 zucchini en juliana|2 tazas de espinaca|1 taza de brotes de soya|4 huevos|Gochujang o pasta de rocoto con miel|Ajonjolí tostado','Marina la carne 20 minutos y saltéala a fuego alto.|Saltea cada verdura por separado con sal y aceite de ajonjolí.|Fríe los huevos con la yema líquida.|En cada tazón pon arroz y acomoda encima verduras, carne y huevo.|Sirve con gochujang y ajonjolí, y mezcla todo antes de comer.',''],
+['pad-thai','Pad thai de langostinos','Tailandesa',3,'mariscos','salteado',35,3,2,'250 g de fideos de arroz|300 g de langostinos|2 huevos|2 cdas de pulpa de tamarindo|2 cdas de salsa de pescado|1 cda de azúcar|2 dientes de ajo|Brotes de soya|Cebolla china|Maní tostado picado|Limón','Remoja los fideos en agua tibia 20 minutos y escúrrelos.|Mezcla tamarindo, salsa de pescado y azúcar.|En wok caliente saltea ajo y langostinos; empújalos a un lado y revuelve los huevos.|Agrega fideos y salsa y saltea hasta que la absorban.|Añade brotes y cebolla china; sirve con maní y limón.',''],
+['gyozas','Gyozas de cerdo','Japonesa',3,'cerdo','frito',60,4,2,'30 masas de wantán redondas|300 g de cerdo molido|2 tazas de col picada fina|2 cebollas chinas|1 cda de kion rallado|2 dientes de ajo|1 cda de sillao|1 cdita de aceite de ajonjolí|Sillao, vinagre y ají para la salsa','Sala la col 10 minutos y exprímela.|Mézclala con el cerdo, cebolla china, kion, ajo, sillao y ajonjolí.|Rellena las masas y ciérralas con pliegues.|Dóralas en sartén 2 minutos, añade ¼ taza de agua, tapa y cocina al vapor 5 minutos.|Sirve con la salsa.','']
+];
+const CAT=RAW.map(r=>({id:r[0],n:r[1],c:r[2],d:r[3],p:r[4],m:r[5],t:r[6],porc:r[7],dif:r[8],ing:r[9].split('|'),pasos:r[10].split('|'),tip:r[11]}));
+const DL=['Limeña','Peruana de regiones','Latina o fusión','Del mundo'];
+const PROTS=['pollo','res','cerdo','pescado','mariscos','huevo','vegetariano','cuy','otro'];
+const DIF=['','Fácil','Media','Retadora'];
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const ago=s=>Math.round((parseD(today())-parseD(s))/864e5);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fmtDay=s=>{const a=ago(s);if(a===0)return'Hoy';if(a===1)return'Ayer';return parseD(s).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- datos: base de datos de la cuenta + copia local ---------- */
+const LS='sazon.v1';
+let st={meals:[],recs:[],plan:[],compras:[]};
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){st.meals=o.meals||[];st.recs=o.recs||[];st.plan=o.plan||[];st.compras=o.compras||[]}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const COLL={meals:'comidas',recs:'recetas',plan:'plan',compras:'compras'};
+let db=null,base='';
+const setSync=t=>{$('#sync').textContent=t};
+function put(key,item){
+  st[key]=st[key].filter(x=>x.id!==item.id).concat([item]);saveLocal();render();
+  if(!db)return;
+  const o={...item};delete o._s;
+  db.doc(base+COLL[key]+'/'+item.id).set(o).catch(()=>toast('No se pudo sincronizar; quedó guardado en este equipo'));
+}
+function del(key,id){
+  st[key]=st[key].filter(x=>x.id!==id);saveLocal();render();
+  if(db)db.doc(base+COLL[key]+'/'+id).delete().catch(()=>toast('No se pudo borrar en la nube'));
+}
+function merge(key,remote,fresh){
+  const ids=new Set(remote.map(r=>r.id));
+  const out=remote.map(r=>({...r,_s:1}));
+  for(const l of st[key]){
+    if(ids.has(l.id))continue;
+    if(!l._s){out.push(l);if(fresh){const o={...l};delete o._s;db.doc(base+COLL[key]+'/'+l.id).set(o).catch(()=>{})}}
+    else if(!fresh)out.push(l);
+  }
+  st[key]=out;saveLocal();render();
+}
+async function connect(){
+  if(!window.claude||!claude.use){setSync('Guardado en este celular');return}
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u){setSync('Guardando solo en este equipo');return}
+    const id=await u.id();if(!id){setSync('Guardando solo en este equipo');return}
+    db=d;base='data/users/'+id+'/lists/';
+    setSync('Conectando con tu cuenta…');
+    for(const key of ['meals','recs','plan','compras']){
+      const tm=setTimeout(()=>setSync('Sin conexión: guardando en este equipo'),10000);
+      db.collection(base+COLL[key]).onSnapshot(s=>{
+        clearTimeout(tm);
+        const fresh=!(s.metadata&&s.metadata.fromCache);
+        merge(key,s.docs.map(x=>x.data()),fresh);
+        if(fresh)setSync('Sincronizado con tu cuenta');
+      },()=>{clearTimeout(tm);setSync('Sin conexión: guardando en este equipo')});
+    }
+  }catch(e){setSync('Guardando solo en este equipo')}
+}
+
+/* ---------- catálogo y coincidencias ---------- */
+const pool=()=>CAT.concat(st.recs);
+const byId=id=>pool().find(x=>x.id===id);
+function match(name){
+  const k=norm(name);if(!k)return null;
+  const P=pool();
+  return P.find(x=>norm(x.n)===k)||(k.length>4?P.find(x=>norm(x.n).startsWith(k)||k.startsWith(norm(x.n))):null)||null;
+}
+const keyOf=m=>m.dish||('t:'+norm(m.nombre));
+function history(list){
+  const h={};
+  for(const m of list||st.meals){
+    const k=keyOf(m);const a=ago(m.fecha);
+    const e=h[k]||(h[k]={n:0,last:9999,first:-1,rs:[]});
+    e.n++;e.last=Math.min(e.last,a);e.first=Math.max(e.first,a);if(m.r)e.rs.push(m.r);
+  }
+  return h;
+}
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+
+/* ---------- radar de aventura ----------
+ Mide qué tan lejos de la cocina casera peruana has comido últimamente (con más peso a lo reciente),
+ cuánto pruebas cosas nuevas y si los platos lejanos te gustaron. De ahí sale hasta dónde conviene recomendar. */
+function radar(){
+  const ms=st.meals.filter(m=>ago(m.fecha)<=45&&ago(m.fecha)>=0);
+  if(ms.length<4)return{A:1,note:'Aún tengo pocos datos. Empiezo con cocina limeña y algún plato de regiones; anota tus comidas y el radar se ajusta.'};
+  let sw=0,sd=0;for(const m of ms){const w=.5**(ago(m.fecha)/14);sw+=w;sd+=w*(m.d||0)}
+  const mean=sd/sw;
+  const h=history();
+  const last30=ms.filter(m=>ago(m.fecha)<=30);
+  const nuevos=last30.filter(m=>h[keyOf(m)].first===ago(m.fecha)&&h[keyOf(m)].n>=1&&h[keyOf(m)].first<=30).length;
+  const newRate=last30.length?Math.min(1,nuevos/last30.length):0;
+  const farR=ms.filter(m=>(m.d||0)>=2&&m.r).map(m=>m.r);
+  const far=farR.length>=2?avg(farR):null;
+  const span=Math.max(...ms.map(m=>ago(m.fecha)));
+  const cover=clamp(span/40,0,1)*clamp(ms.length/15,0,1);
+  let adj=0,extra='';
+  if(far!==null&&far>=4){adj=.4;extra=' Los platos lejanos que probaste te gustaron, así que subo la apuesta.'}
+  else if(far!==null&&far<=2.5){adj=-.5;extra=' Los platos lejanos no te convencieron mucho, así que bajo un poco la apuesta.'}
+  const A=clamp(mean+.6+adj+(newRate-.4)*.9*cover,.8,3);
+  let note;
+  if(A<1.3)note='Tu mesa es sobre todo criolla limeña. Te propongo pasos cortos: platos de otras regiones del Perú antes de saltar lejos.';
+  else if(A<2)note='Ya sales de lo de siempre. Puedes asomarte a cocinas latinas cercanas, con sabores que se parecen a los nuestros.';
+  else if(A<2.6)note='Te animas a salir de la línea con frecuencia: empiezan a aparecer platos del mundo.';
+  else note='Modo explorador: cualquier cocina está sobre la mesa.';
+  return{A,note:note+extra,mean,newRate};
+}
+
+/* ---------- recomendador ----------
+ Recomienda para un día futuro (mañana = 1, pasado mañana = 2). Cuenta como ya comidos los platos
+ elegidos para los días previos, para no repetir ni el plato ni lo principal seguido. */
+const shuf={1:0,2:0},open={1:false,2:false};
+const dayAt=off=>{const T=new Date();T.setDate(T.getDate()+off);return T};
+function recFor(off,virt,used){
+  const all=st.meals.concat(virt);
+  const h=history(all),A=radar().A;
+  const T=dayAt(off),td=ymd(T);
+  const rel=m=>ago(m.fecha)+off;
+  const recent=all.filter(m=>rel(m)>=1&&rel(m)<=3);
+  const weekend=T.getDay()===0||T.getDay()===6;
+  const rand=rng(Number(td.replace(/-/g,''))*7+shuf[off]*131);
+  const scored=pool().map(x=>{
+    const e=h[x.id]||h['t:'+norm(x.n)];
+    let s=rand()*.8;
+    const days=e?e.last+off:null;
+    if(days!==null&&days<4)s-=100;
+    else if(days!==null&&days<10)s-=3;
+    else if(days!==null&&days<21)s-=1;
+    const ra=e?avg(e.rs):null;
+    if(ra!==null&&ra<=2)s-=2.5;
+    for(const m of recent){const w=rel(m)===1?1:.6;if(m.p&&m.p===x.p)s-=.8*w;if(m.m&&m.m===x.m)s-=.3*w}
+    if(!weekend&&x.t>90)s-=.8;
+    return{x,e,s,days,ra};
+  });
+  const out=[];
+  const pick=(arr,fn)=>{const c=arr.filter(o=>!used.has(o.x.id)).map(o=>({...o,f:fn(o)})).filter(o=>o.f>-50).sort((a,b)=>b.f-a.f)[0];if(c)used.add(c.x.id);return c};
+  const prev=all.filter(m=>rel(m)>=1).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+  const long=x=>x.t>90?(weekend?' Hay tiempo: cae en fin de semana.':' Toma su tiempo; mejor empezar temprano.'):'';
+  // 1. Un clásico conocido que hace tiempo no comes
+  let a=pick(scored.filter(o=>o.e&&o.e.last>=0&&o.x.d<=Math.max(1,Math.round(A))),o=>o.s+Math.min(o.days,60)/12+(o.ra||3)/2);
+  if(a)out.push({o:a,lbl:'Un clásico que extrañas',why:'Lo comiste hace '+a.e.last+' días'+(a.ra>=4?' y le pusiste '+a.ra.toFixed(0)+' estrellas.':'.')+long(a.x)});
+  else{a=pick(scored.filter(o=>o.x.d===0),o=>o.s);if(a)out.push({o:a,lbl:'Un clásico de casa',why:'Un básico de la cocina limeña.'+long(a.x)})}
+  // 2. Nuevo, pero cerca de lo que conoces
+  const b=pick(scored.filter(o=>!o.e&&o.x.d<=1),o=>o.s+(o.x.d===1&&A>=1?.6:0));
+  if(b)out.push({o:b,lbl:'Algo nuevo, cerca de casa',why:'Nunca lo has anotado'+(prev&&prev.p&&prev.p!==b.x.p?'; cambia el '+prev.p+' del día anterior por '+b.x.p+'.':'. '+b.x.c+', '+DL[b.x.d].toLowerCase()+'.')+long(b.x)});
+  // 3. El salto: tan lejos como tu radar lo permite
+  const c=pick(scored.filter(o=>!o.e&&o.x.d>=1),o=>o.s-Math.abs(o.x.d-A)*1.4-Math.max(0,o.x.d-A-.3)*3);
+  if(c){const far=c.x.d>=2;out.push({o:c,lbl:far?'Un paso más allá':'Para salir de la rutina',why:(far?'Cocina '+c.x.c.toLowerCase()+': ':c.x.c+', '+DL[c.x.d].toLowerCase()+': ')+'encaja con tu radar de '+A.toFixed(1)+'.'+long(c.x)})}
+  return out;
+}
+const PREP=/remoj|marin|toda la noche|día anterior|12 h|víspera/i;
+const prepOf=x=>x.pasos.concat(x.ing).find(t=>PREP.test(t))||null;
+const planFor=d=>{const p=st.plan.find(x=>x.id===d);return p&&byId(p.dish)?p:null};
+
+/* ---------- vistas ---------- */
+let view='hoy',diasMax=14,filtro='todas';
+function render(){
+  const R=radar();
+  $('#rA').textContent=R.A.toFixed(1);
+  $('#rBar').style.width=(R.A/3*100)+'%';
+  $('#rTxt').textContent=R.note;
+  // Hoy
+  const tm=st.meals.find(m=>m.fecha===today()),tp=planFor(today());
+  if(tm)$('#hoyCard').innerHTML='<div class="list">'+itemHTML(tm)+'</div>';
+  else if(tp){const x=byId(tp.dish);$('#hoyCard').innerHTML=`<article class="rec feat"><small>Hoy toca</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div><div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}">Ver receta</button><button class="btn" data-hice="${esc(x.id)}">Ya lo cocinamos</button></div></article>`}
+  else $('#hoyCard').innerHTML='<div class="empty">Aún no anotas el plato de hoy. <button class="link" data-nuevo>Anotar</button></div>';
+  // Mañana y pasado mañana
+  const used=new Set(),virt=[];
+  if(!tm&&tp){const x=byId(tp.dish);virt.push({fecha:today(),dish:x.id,nombre:x.n,d:x.d,p:x.p,m:x.m});used.add(x.id)}
+  let html='';const chosen=[];
+  for(const off of [1,2]){
+    const T=dayAt(off),td=ymd(T),ch=planFor(td);
+    if(ch)used.add(ch.dish);
+    const out=recFor(off,virt,used);
+    const px=ch?byId(ch.dish):out[0]&&out[0].o.x;
+    if(px)virt.push({fecha:td,dish:px.id,nombre:px.n,d:px.d,p:px.p,m:px.m});
+    const when=off===1?'Mañana':'Pasado mañana';
+    const vis=off===1?'hoy en la noche':'mañana';
+    html+=`<h2>${when} <span class="sub">${esc(T.toLocaleDateString('es-PE',{weekday:'long',day:'numeric'}))}</span></h2>`;
+    if(ch&&!open[off]){
+      const x=byId(ch.dish),pr=prepOf(x);chosen.push({td,when,x});
+      html+=`<article class="rec feat"><small>Elegido para ${when.toLowerCase()}</small><h3>${esc(x.n)}</h3><div class="m2">${esc(x.c)} · ${x.t} min · ${esc(x.p)}</div>${pr?`<div class="why">Adelanta ${vis}: ${esc(pr)}</div>`:''}<div class="row" style="margin-top:6px"><button class="btn fill" data-ver="${esc(x.id)}" data-off="${off}">Ver receta</button><button class="btn" data-cambiar="${off}">Cambiar</button></div></article>`;
+    }else{
+      html+='<div class="recs">'+out.map(({o,lbl,why})=>{const pr=prepOf(o.x);return `<article class="rec opt"><small>${esc(lbl)}</small><h3>${esc(o.x.n)}</h3><div class="m2">${esc(o.x.c)} · ${o.x.t} min · ${esc(o.x.p)}</div><div class="why">${esc(why)}${pr?' Requiere preparar desde '+vis+'.':''}</div><div class="row"><button class="btn fill" data-elegir="${off}|${esc(o.x.id)}">Elegir</button><button class="btn" data-ver="${esc(o.x.id)}" data-off="${off}">Ver receta</button></div></article>`}).join('')+'</div>'
+        +`<div class="row" style="margin-top:10px"><button class="btn" data-shuf="${off}">Otras ideas</button>${ch?`<button class="btn" data-cerrar="${off}">Mantener ${esc(byId(ch.dish).n)}</button>`:''}</div>`;
+    }
+  }
+  $('#plan').innerHTML=html;
+  renderDiario();renderRecetas();renderCompras();
+}
+function itemHTML(m){
+  return `<div class="item"><div class="t"><b>${esc(m.nombre)}</b><span>${esc(m.p||'')} · ${esc(DL[m.d||0])}${m.r?' · '+'★'.repeat(m.r):''}${m.nota?' · '+esc(m.nota):''}</span></div><button class="x" data-edit="${esc(m.id)}" aria-label="Editar">✎</button><button class="x" data-del="${esc(m.id)}" aria-label="Borrar">×</button></div>`;
+}
+function renderDiario(){
+  const l30=st.meals.filter(m=>ago(m.fecha)<=30&&ago(m.fecha)>=0);
+  const cnt={};for(const m of l30){const k=m.nombre;cnt[k]=(cnt[k]||0)+1}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const nuevos=l30.filter(m=>(m.d||0)>=1).length;
+  $('#stats').innerHTML=[[l30.length,'días anotados'],[Object.keys(cnt).length,'platos distintos'],[nuevos,'fuera de lo limeño']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const pc={};for(const m of l30){pc[m.p||'otro']=(pc[m.p||'otro']||0)+1}
+  const mx=Math.max(1,...Object.values(pc));
+  $('#protBars').innerHTML=Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><span>${v}</span></div>`).join('');
+  $('#repTxt').textContent=top&&top[1]>=3?'Lo que más se repite: '+top[0]+' ('+top[1]+' veces). Lo dejaré descansar en las recomendaciones.':(l30.length?'Buena variedad: ningún plato se repite más de dos veces.':'');
+  const days=[...new Set(st.meals.map(m=>m.fecha))].sort().reverse();
+  $('#diario').innerHTML=days.length?days.slice(0,diasMax).map(d=>`<div class="day">${esc(fmtDay(d))}</div><div class="list">${st.meals.filter(m=>m.fecha===d).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(itemHTML).join('')}</div>`).join(''):'<div class="empty">Tu diario está vacío. Anota lo que comiste hoy y las recomendaciones empezarán a aprender de ti.</div>';
+  $('#mas').hidden=days.length<=diasMax;
+}
+const FILT=[['todas','Todas'],['peru','Peruanas'],['mundo','Del mundo'],['rapidas','Rápidas'],['mias','Pedidas a Claude']];
+function renderRecetas(){
+  $('#chips').innerHTML=FILT.filter(([k])=>k!=='mias'||st.recs.length).map(([k,l])=>`<button data-f="${k}" aria-pressed="${filtro===k}">${l}</button>`).join('');
+  const q=norm($('#q').value);
+  const h=history();
+  let L=pool();
+  if(filtro==='peru')L=L.filter(x=>x.d<=1);
+  if(filtro==='mundo')L=L.filter(x=>x.d>=2);
+  if(filtro==='rapidas')L=L.filter(x=>x.t<=35);
+  if(filtro==='mias')L=L.filter(x=>x.ia);
+  if(q)L=L.filter(x=>norm(x.n+' '+x.c+' '+x.p+' '+x.ing.join(' ')).includes(q));
+  L=L.slice().sort((a,b)=>(b.ia?1:0)-(a.ia?1:0)||a.d-b.d||a.n.localeCompare(b.n));
+  $('#rCount').textContent=L.length+(L.length===1?' receta':' recetas');
+  $('#rList').innerHTML=L.length?L.map(x=>{const e=h[x.id]||h['t:'+norm(x.n)];return `<button class="rcard" data-ver="${esc(x.id)}"><b>${esc(x.n)}</b><span>${esc(x.c)} · ${x.t} min · ${DIF[x.dif]||''}${x.ia?' · pedida a Claude':''}${e?' · la comiste hace '+e.last+' días':' · aún no la pruebas'}</span></button>`}).join(''):'<div class="empty">No hay recetas guardadas con eso. Pídesela a Claude aquí arriba.</div>';
+  if(q&&!$('#askDish').matches(':focus')&&!$('#askDish').dataset.touched)$('#askDish').value=$('#q').value;
+  $('#askT').textContent=q&&!L.length?'No la tengo: pídesela a Claude':'¿No está aquí? Pide la receta';
+}
+
+/* ---------- hoja: receta ---------- */
+const sh=$('#sh'),panel=$('#panel');
+function openSheet(html){panel.innerHTML='<button class="close" data-close aria-label="Cerrar">×</button>'+html;sh.classList.add('on');panel.scrollTop=0;document.body.style.overflow='hidden'}
+function closeSheet(){sh.classList.remove('on');document.body.style.overflow=''}
+const whenTxt=off=>off===1?'mañana':off===2?'pasado mañana':'';
+function showRecipe(id,off){
+  const x=byId(id);if(!x)return;off=off||0;
+  const e=history()[x.id];
+  openSheet(`<h2>${esc(x.n)}</h2>
+  <div class="meta"><span>${esc(x.c)}</span><span>${esc(DL[x.d]||'')}</span><span>${x.t} min</span><span>${x.porc} porciones</span><span>${DIF[x.dif]||''}</span></div>
+  <p class="muted">${e?'La has anotado '+e.n+(e.n===1?' vez':' veces')+'; la última hace '+e.last+' días.':'Aún no la has anotado en tu diario.'}${x.ia?' Receta generada por Claude: revisa cantidades y tiempos a tu gusto.':''}</p>
+  <h3 style="margin:18px 0 8px;font-size:20px">Ingredientes</h3>
+  <p class="muted" style="margin:0 0 4px">Marca lo que ya tienes; lo que falte puede ir a tu lista de compras.</p>
+  <ul class="ing">${x.ing.map((i,n)=>`<li><label><input type="checkbox" data-have="${n}"><span>${esc(i)}</span></label></li>`).join('')}</ul>
+  <div class="row" style="margin-top:10px"><button class="btn" data-faltan="${off}|${esc(x.id)}">Añadir lo que falta a compras</button></div>
+  <h3 style="margin:22px 0 10px;font-size:20px">Preparación</h3>
+  <ol class="steps">${x.pasos.map(p=>`<li><span>${esc(p)}</span></li>`).join('')}</ol>
+  ${x.tip?`<div class="tip"><b>Consejo:</b> ${esc(x.tip)}</div>`:''}
+  <div class="row" style="margin-top:18px">${off?`<button class="btn fill" data-usar="${off}|${esc(x.id)}">Usar para ${whenTxt(off)}</button><button class="btn" data-hice="${esc(x.id)}">Lo cociné hoy</button>`:`<button class="btn fill" data-hice="${esc(x.id)}">Lo cociné hoy</button><button class="btn" data-usar="1|${esc(x.id)}">Para mañana</button><button class="btn" data-usar="2|${esc(x.id)}">Para pasado mañana</button>`}${x.ia?`<button class="btn ghost" data-delrec="${esc(x.id)}">Quitar receta</button>`:''}</div>`);
+}
+
+/* ---------- compras ---------- */
+function addMissing(off,id){
+  const x=byId(id);if(!x)return 0;
+  const td=off?ymd(dayAt(off)):'';
+  const miss=[...document.querySelectorAll('#panel [data-have]')].filter(i=>!i.checked).map(i=>x.ing[Number(i.dataset.have)]);
+  let n=0;
+  for(const t of miss){
+    if(st.compras.some(c=>!c.done&&c.txt===t&&c.de===x.n))continue;
+    put('compras',{id:uid('c'),txt:t,de:x.n,para:td,done:false,ts:Date.now()+n});n++;
+  }
+  return n;
+}
+const paraTxt=d=>{if(!d)return'';const a=ago(d);return a===0?'hoy':a===-1?'mañana':a===-2?'pasado mañana':fmtDay(d).toLowerCase()};
+function groups(){
+  const g={};
+  for(const c of st.compras){const k=(c.de||'Otros')+'|'+(c.para||'');(g[k]=g[k]||[]).push(c)}
+  return Object.entries(g).sort((a,b)=>{const pa=a[1][0].para||'9',pb=b[1][0].para||'9';return pa.localeCompare(pb)||a[0].localeCompare(b[0])})
+    .map(([k,items])=>{const c=items[0];return[(c.de||'Otros')+(c.para?' · para '+paraTxt(c.para):''),items.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0))]});
+}
+function renderCompras(){
+  const pend=st.compras.filter(c=>!c.done).length;
+  $('#badge').hidden=!pend;$('#badge').textContent=pend;
+  $('#cCount').textContent=pend?pend+(pend===1?' cosa por comprar':' cosas por comprar'):'Por comprar';
+  $('#cActs').hidden=!st.compras.length;
+  $('#cList').innerHTML=st.compras.length?groups().map(([g,items])=>`<h3 class="ch">${esc(g)}</h3><ul class="ing">${items.map(c=>`<li class="ci"><label><input type="checkbox" data-cid="${esc(c.id)}"${c.done?' checked':''}><span>${esc(c.txt)}</span></label><button class="x" data-cdel="${esc(c.id)}" aria-label="Quitar">×</button></li>`).join('')}</ul>`).join(''):'<div class="empty">Tu lista está vacía. Abre una receta, marca los ingredientes que ya tienes y añade lo que falta.</div>';
+}
+
+/* ---------- hoja: anotar comida ---------- */
+/* Detección por palabras clave: lo principal del plato y qué tan lejos está de la cocina limeña.
+   Si no reconoce lo principal, al guardar se lo pregunta a Claude y corrige la entrada sola. */
+const KP=[['mariscos','langostin camaron marisc pulpo calamar choro concha pota chupe jalea parihuela tigre'],
+['pescado','pescado ceviche cebiche tiradito sudado corvina bonito jurel atun trucha salmon lenguado caballa tilapia perico merluza chilcano cojinova pejerrey'],
+['pollo','pollo gallina pavo alita pechuga broaster nugget'],
+['cerdo','cerdo chancho chicharron panceta tocino costilla lechon jamon salchicha adobo cecina'],
+['res','res carne lomo bistec bisteck asado mondongo hamburguesa molida anticucho malaya sangrecita higado rachi'],
+['cuy','cuy'],['otro','cordero cabrito pato conejo'],
+['huevo','huevo tortilla omelet'],
+['vegetariano','tofu garbanzo lenteja quinua verdura vegetal ensalada pallar frejol menestra champinon hongo soya']];
+const KD=[[1,'arequipen cusquen nortena norteno cuy juane tacacho ocopa chupe rocoto adobo pachamanca olluco olluquito carapulcra patarashca inchicapi chairo puca shambar cabrito chiriuchu'],
+[3,'sushi ramen curry thai kimchi falafel hummus shawarma kebab gyoza teriyaki tikka masala bibimbap pho dumpling shakshuka moussaka bulgogi katsu udon yakisoba pad'],
+[2,'taco burrito quesadilla enchilada nacho arepa empanada pizza lasana pasta spaghetti espagueti carbonara risotto hamburguesa feijoada moqueca chimichurri choripan paella alfredo milanesa fajita cesar gnocchi noqui ravioli canelon fettuccine']];
+function has(k,words){const t=' '+k+' ';return words.split(' ').some(w=>t.includes(' '+w))}
+function detect(name){
+  const k=norm(name);
+  let p=null;for(const [v,w] of KP)if(has(k,w)){p=v;break}
+  if(k.includes('cau cau'))p='res';
+  let d=0;for(const [v,w] of KD)if(has(k,w)){d=v;break}
+  return{p:p||'pollo',d,sure:!!p};
+}
+let stars=0,fDate='',manual=false,editId=null;
+function logForm(m){
+  m=m||{};
+  stars=m.r||0;manual=false;editId=m.id||null;
+  const opts=[0,1,2].map(n=>{const d=new Date();d.setDate(d.getDate()-n);return[ymd(d),['Hoy','Ayer','Anteayer'][n]]});
+  fDate=m.fecha||today();
+  if(!opts.some(o=>o[0]===fDate))opts.push([fDate,parseD(fDate).toLocaleDateString('es-PE',{day:'numeric',month:'short'})]);
+  NAMES=[...new Set(pool().map(x=>x.n).concat(st.meals.map(x=>x.nombre)))];
+  openSheet(`<h2>${m.id?'Editar comida':'¿Qué comiste?'}</h2>
+  <form id="lf">
+  <label for="fN">Plato</label><input class="f" id="fN" required value="${esc(m.nombre||'')}" placeholder="Ej. lomo saltado, tallarines rojos…" autocomplete="off">
+  <div class="sugg" id="sugg"></div>
+  <div class="det" id="det"></div>
+  <div class="grid2" id="extra" hidden><div><label for="fT">Tipo de cocina</label><select class="f" id="fT">${DL.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select></div>
+  <div><label for="fP">Principal</label><select class="f" id="fP">${PROTS.map(p=>`<option>${p}</option>`).join('')}</select></div></div>
+  <span class="lbl">Día · cuenta para el almuerzo y la cena</span><div class="seg" id="segD">${opts.map(([v,l])=>`<button type="button" data-day="${v}">${esc(l)}</button>`).join('')}</div><div class="muted" id="dupe" style="margin-top:6px"></div>
+  <span class="lbl">¿Qué tal estuvo?</span><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>
+  <label for="fNo">Nota (opcional)</label><textarea class="f" id="fNo" placeholder="Le faltó sal, la próxima con más ají…">${esc(m.nota||'')}</textarea>
+  <div class="row" style="margin-top:18px"><button class="btn fill" type="submit" style="flex:1">Guardar</button></div>
+  </form>`);
+  if(m.id&&!m.dish){$('#fT').value=m.d||0;$('#fP').value=m.p||'pollo';manual=true}
+  paintStars();paintSeg();onName();
+  $('#fN').addEventListener('input',onName);
+  for(const id of ['#fT','#fP'])$(id).addEventListener('change',()=>{manual=true;onName()});
+  $('#lf').addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const nombre=$('#fN').value.trim();if(!nombre)return;
+    const x=match(nombre),g=detect(nombre);
+    const d=manual?Number($('#fT').value):x?x.d:g.d,p=manual?$('#fP').value:x?x.p:g.p;
+    const it={id:m.id||uid('m'),fecha:fDate,nombre:x?x.n:nombre,dish:x?x.id:null,d,p,m:x?x.m:null,r:stars||null,nota:$('#fNo').value.trim(),ts:m.ts||Date.now()};
+    const prevs=st.meals.filter(x=>x.fecha===it.fecha&&x.id!==it.id).map(x=>{const o={...x};delete o._s;return o});
+    put('meals',it);for(const o of prevs)del('meals',o.id);closeSheet();
+    if(prevs.length)toast('Reemplazado '+prevs[0].nombre+' por '+it.nombre,()=>{for(const o of prevs)put('meals',o);del('meals',it.id)});
+    else toast(m.id?'Comida actualizada':'Anotado: '+it.nombre+' · '+(fDate===today()?'hoy':fmtDay(fDate).toLowerCase()));
+    if(!x&&!manual&&!g.sure)classify(it);
+  });
+  if(!m.nombre)setTimeout(()=>$('#fN').focus(),50);
+}
+let NAMES=[];
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let pr=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[b.length]}
+function suggest(v){
+  const k=norm(v);if(k.length<2)return[];
+  const out=[];
+  for(const n of NAMES){
+    const nn=norm(n);if(nn===k)return[];
+    let sc=0;
+    if(nn.startsWith(k))sc=4;else if(nn.split(' ').some(w=>w.startsWith(k)))sc=3;else if(nn.includes(k))sc=2;
+    else{const L=k.length;let best=99;for(const w of [nn].concat(nn.split(' ')))best=Math.min(best,lev(k,w.slice(0,L)));if(L>=3&&best<=Math.max(1,Math.floor(L/4)))sc=1.5-best*.1}
+    if(sc)out.push([sc,n]);
+  }
+  return out.sort((a,b)=>b[0]-a[0]||a[1].length-b[1].length).slice(0,6).map(x=>x[1]);
+}
+function onName(){
+  const v=$('#fN').value.trim(),x=match(v);
+  $('#sugg').innerHTML=suggest(v).map(n=>`<button type="button" data-sug="${esc(n)}">${esc(n)}</button>`).join('');
+  if(!manual){const g=x||detect(v);$('#fT').value=g.d;$('#fP').value=g.p}
+  const unsure=!x&&!manual&&v&&!detect(v).sure;
+  $('#det').innerHTML=v?`<span class="tag">${esc($('#fP').value)}</span><span class="tag">${esc(DL[$('#fT').value])}</span>${x&&!manual?'<span class="muted">del recetario</span>':''}${unsure?'<span class="muted">'+(sample?'lo confirmo con Claude al guardar':'revísalo')+'</span>':''}<button type="button" class="link" data-fix>${$('#extra').hidden?'Corregir':'Listo'}</button>`:'<span class="muted">Escribe el plato y detecto lo principal y el tipo de cocina.</span>';
+}
+function paintSeg(){
+  document.querySelectorAll('#segD button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===fDate));
+  const ex=st.meals.find(x=>x.fecha===fDate&&x.id!==editId);
+  $('#dupe').textContent=ex?'Ese día ya tiene '+ex.nombre+'; se reemplazará.':'';
+}
+async function classify(it){
+  if(!sample)return;
+  try{
+    const r=await sample.json(`Clasifica este plato que alguien comió en Lima, Perú: "${it.nombre}".
+Responde SOLO un objeto JSON: {"principal": uno de ${JSON.stringify(PROTS)} (el ingrediente principal; "vegetariano" si no lleva carne, pescado ni huevo como protagonista), "distancia": 0 si es comida limeña o criolla, chifa o nikkei habitual en Lima; 1 si es un plato típico de otra región del Perú; 2 si es latinoamericano, italiano, fast food o fusión cercana; 3 si es de una cocina lejana como la japonesa, tailandesa, india o de Medio Oriente}`,{modelTier:'quick'});
+    const cur=st.meals.find(x=>x.id===it.id);if(!cur||!r)return;
+    const d=Math.round(Number(r.distancia));
+    const o={...cur,p:PROTS.includes(r.principal)?r.principal:cur.p,d:Number.isFinite(d)?clamp(d,0,3):cur.d};delete o._s;
+    if(o.p!==cur.p||o.d!==cur.d){put('meals',o);toast(it.nombre+': '+o.p+' · '+DL[o.d].toLowerCase())}
+  }catch(e){}
+}
+function paintStars(){document.querySelectorAll('#stars button').forEach(b=>b.classList.toggle('on',Number(b.dataset.s)<=stars))}
+
+/* ---------- pedir receta a Claude ---------- */
+let sample=null,busy=false;
+async function askClaude(){
+  const dish=$('#askDish').value.trim();if(!dish||busy)return;
+  const known=match(dish);
+  if(known&&!$('#askNote').value.trim()){showRecipe(known.id);return}
+  if(!sample){
+    const note=$('#askNote').value.trim();
+    const t='Dame una buena receta casera de "'+dish+'"'+(note?' ('+note+')':'')+', con ingredientes que se consigan en Lima, cantidades exactas, pasos numerados con tiempos y un consejo final.';
+    const ok=()=>{$('#askMsg').innerHTML='Pedido copiado. Abre Claude, pégalo y envíalo. <a href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a>'};
+    try{await navigator.clipboard.writeText(t);ok()}catch(e){$('#askMsg').textContent='Copia este pedido en Claude: '+t}
+    return;
+  }
+  busy=true;const btn=$('#askBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Preparando la receta…';$('#askMsg').textContent='';
+  const prompt=`Eres un cocinero experto en cocina limeña, peruana y del mundo, que escribe recetas caseras confiables para alguien que cocina en Lima.
+Escribe una buena receta de: "${dish}".${$('#askNote').value.trim()?' Pedido adicional: "'+$('#askNote').value.trim()+'".':''}
+Usa ingredientes que se consigan en Lima; si alguno es difícil de encontrar, sugiere un reemplazo peruano dentro del mismo texto del ingrediente. Cantidades en gramos, tazas y cucharadas. Pasos claros y concretos, con tiempos y temperaturas.
+Responde SOLO con un objeto JSON con estas claves:
+{"nombre": string, "cocina": origen corto (ej. "Arequipa", "Mexicana", "Japonesa"), "distancia": 0 si es comida limeña o criolla, chifa o nikkei habitual en Lima, 1 si es un plato típico de otra región del Perú, 2 si es latinoamericano o fusión cercana, 3 si es de una cocina lejana, "principal": uno de ${JSON.stringify(PROTS)}, "metodo": una palabra (guiso, salteado, frito, horno, sopa, crudo, arroz, pasta, parrilla, frío, vapor, plancha), "tiempo": minutos totales (número), "porciones": número, "dificultad": 1, 2 o 3, "ingredientes": [strings con cantidad], "pasos": [strings], "consejo": string corto}
+Si lo pedido no es un plato de comida, devuelve {"error": "explicación breve"}.`;
+  try{
+    const r=await sample.json(prompt,{modelTier:'default'});
+    if(!r||r.error||!Array.isArray(r.ingredientes)||!Array.isArray(r.pasos))throw{message:(r&&r.error)||'La respuesta no trajo una receta completa.'};
+    const x={id:uid('ia'),n:String(r.nombre||dish).slice(0,80),c:String(r.cocina||'Otra').slice(0,30),d:clamp(Math.round(Number(r.distancia)||0),0,3),
+      p:PROTS.includes(r.principal)?r.principal:'otro',m:String(r.metodo||'').slice(0,20),t:clamp(Math.round(Number(r.tiempo)||45),5,600),porc:clamp(Math.round(Number(r.porciones)||4),1,30),
+      dif:clamp(Math.round(Number(r.dificultad)||2),1,3),ing:r.ingredientes.map(String).slice(0,40),pasos:r.pasos.map(String).slice(0,30),tip:String(r.consejo||''),ia:true,ts:Date.now()};
+    put('recs',x);$('#askDish').value='';$('#askNote').value='';$('#askDish').dataset.touched='';
+    showRecipe(x.id);toast('Guardada en tus recetas');
+  }catch(e){
+    $('#askMsg').textContent=e&&e.code==='rate_limited'?'Demasiadas solicitudes seguidas; prueba en un minuto.':e&&e.code==='not_granted'?'No diste permiso para usar Claude en esta página.':'No pude obtener la receta: '+((e&&e.message)||'error desconocido');
+  }finally{busy=false;btn.disabled=false;btn.textContent='Pedir receta a Claude'}
+}
+
+/* ---------- avisos ---------- */
+let tT=null,undoFn=null;
+function toast(msg,undo){
+  $('#tMsg').textContent=msg;undoFn=undo||null;$('#tBtn').hidden=!undo;$('#toast').classList.add('on');
+  clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2800);
+}
+
+/* ---------- navegación ---------- */
+function go(){
+  const h=location.hash.slice(1);view=['hoy','diario','recetas','compras'].includes(h)?h:'hoy';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#fab').hidden=view==='recetas'||view==='compras';
+  window.scrollTo(0,0);
+}
+const d0=new Date();
+$('#hoyTxt').textContent=d0.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())+' · planea tus próximos platos';
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');
+  if(ev.target===sh){closeSheet();return}
+  if(!t)return;
+  const ds=t.dataset;
+  if('close' in ds)closeSheet();
+  else if('sug' in ds){$('#fN').value=ds.sug;onName();$('#sugg').innerHTML=''}
+  else if(ds.ver)showRecipe(ds.ver,Number(ds.off)||0);
+  else if(ds.usar){const [o,id]=ds.usar.split('|'),off=Number(o),x=byId(id);put('plan',{id:ymd(dayAt(off)),dish:id});open[off]=false;const n=sh.classList.contains('on')?addMissing(off,id):0;closeSheet();toast(x.n+' para '+whenTxt(off)+(n?' · '+n+' ingredientes a compras':''))}
+  else if(ds.faltan){const [o,id]=ds.faltan.split('|');const n=addMissing(Number(o),id);toast(n?n+' ingredientes añadidos a compras':'No falta nada que añadir')}
+  else if(ds.cdel){const c=st.compras.find(x=>x.id===ds.cdel);if(c){del('compras',c.id);toast('Quitado: '+c.txt,()=>put('compras',(({_s,...o})=>o)(c)))}}
+  else if('limpiar' in ds){const done=st.compras.filter(c=>c.done).map(({_s,...o})=>o);for(const c of done)del('compras',c.id);if(done.length)toast(done.length+' quitados',()=>{for(const c of done)put('compras',c)})}
+  else if(ds.hice){const x=byId(ds.hice);logForm({nombre:x.n,d:x.d,p:x.p})}
+  else if(ds.del){const m=st.meals.find(x=>x.id===ds.del);if(!m)return;del('meals',m.id);toast('Borrado: '+m.nombre,()=>put('meals',(({_s,...o})=>o)(m)))}
+  else if(ds.edit){const m=st.meals.find(x=>x.id===ds.edit);if(m)logForm(m)}
+  else if(ds.delrec){const x=st.recs.find(r=>r.id===ds.delrec);if(!x)return;del('recs',x.id);closeSheet();toast('Receta quitada',()=>put('recs',(({_s,...o})=>o)(x)))}
+  else if(ds.day){fDate=ds.day;paintSeg()}
+  else if(ds.elegir){const [off,id]=ds.elegir.split('|');put('plan',{id:ymd(dayAt(Number(off))),dish:id});open[off]=false;render()}
+  else if(ds.cambiar){open[ds.cambiar]=true;render()}
+  else if(ds.cerrar){open[ds.cerrar]=false;render()}
+  else if(ds.shuf){shuf[ds.shuf]++;render()}
+  else if('nuevo' in ds)logForm();
+  else if('copiar' in ds){const t=groups().map(([g,items])=>g+'\n'+items.filter(c=>!c.done).map(c=>'• '+c.txt).join('\n')).filter(x=>x.includes('•')).join('\n\n');if(!t){toast('No hay nada pendiente');return}navigator.clipboard.writeText(t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
+  else if('fix' in ds){$('#extra').hidden=!$('#extra').hidden;onName()}
+  else if(ds.s){stars=stars===Number(ds.s)?0:Number(ds.s);paintStars()}
+  else if(ds.f){filtro=ds.f;renderRecetas()}
+});
+$('#tBtn').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
+$('#fab').addEventListener('click',()=>logForm());
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.cid;if(!id)return;const c=st.compras.find(x=>x.id===id);if(!c)return;const o={...c,done:e.target.checked};delete o._s;put('compras',o)});
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#cNew').value.trim();if(!t)return;put('compras',{id:uid('c'),txt:t,de:'',para:'',done:false,ts:Date.now()});$('#cNew').value=''});
+$('#mas').addEventListener('click',()=>{diasMax+=14;renderDiario()});
+$('#q').addEventListener('input',renderRecetas);
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
+$('#askDish').addEventListener('input',()=>{$('#askDish').dataset.touched='1'});
+$('#askBtn').addEventListener('click',askClaude);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+window.addEventListener('hashchange',go);
+
+go();render();connect();
+if(window.claude&&claude.use)claude.use('sample').then(s=>{sample=s;if(!s)$('#askBtn').textContent='Copiar pedido para Claude'}).catch(()=>{});
+else{$('#askBtn').textContent='Copiar pedido para Claude';$('#askMsg').textContent='Copia el pedido y pégalo en Claude para recibir la receta.'}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+</script>
+</body>
+</html>
