@@ -437,15 +437,19 @@ function radar(){
  elegidos para los días previos, para no repetir ni el plato ni lo principal seguido. */
 const shuf={0:0,1:0,2:0},open={1:false,2:false};
 /* Preferencias por día: vacías = automático. Se guardan por fecha, así lo elegido para mañana sigue valiendo cuando mañana sea hoy. */
-const PREFS=[['dieta','Dietético, bajo en calorías'],['ligero','Ligero, que caiga suave'],['rapido','Rápido, sin preparar desde antes'],['economico','Económico'],['sinpicante','Sin picante'],['sincarne','Sin carne'],['mar','Pescado o mariscos'],['sopa','Sopa o caldo'],['chifa','Chifa o nikkei'],['fresco','Algo fresco'],['contundente','Contundente, que llene'],['sencillo','Sencillo, pocos ingredientes'],['elaborado','Elaborado, para lucirse'],['horno','Al horno'],['familia','Para muchas personas'],['conocido','Algo que ya conozco'],['nuevo','Algo nuevo']];
-const PREF_X={conocido:['nuevo'],nuevo:['conocido'],sincarne:['mar'],mar:['sincarne'],dieta:['contundente'],ligero:['contundente'],contundente:['ligero','dieta'],sencillo:['elaborado'],elaborado:['sencillo','rapido'],rapido:['elaborado']};
+// Preferencias según la orientación: comunes + propias de la cocina peruana o de la europea
+const PREFS=[['dieta','Dietético, bajo en calorías'],['ligero','Ligero, que caiga suave'],['rapido','Rápido, sin preparar desde antes'],['economico','Económico'],
+ ...(EU?[['cuchara','De cuchara: legumbres y guisos'],['extremeno','Extremeño de siempre'],['colombiano','Con toque colombiano'],['iberico','Con ibérico o embutido'],['brasa','A la plancha o a la brasa'],['sincarne','Sin carne'],['mar','Pescado o marisco'],['sopa','Sopa, caldo o crema']]
+   :[['criollo','Criollo de siempre'],['menestra','Con menestra'],['regiones','De regiones del Perú'],['chifa','Chifa o nikkei'],['sinpicante','Sin picante'],['sincarne','Sin carne'],['mar','Pescado o mariscos'],['sopa','Sopa o caldo']]),
+ ['fresco','Algo fresco'],['contundente','Contundente, que llene'],['sencillo','Sencillo, pocos ingredientes'],['elaborado','Elaborado, para lucirse'],['horno','Al horno'],['familia','Para muchas personas'],['conocido','Algo que ya conozco'],['nuevo','Algo nuevo']];
+const PREF_X={extremeno:['colombiano','nuevo'],colombiano:['extremeno'],criollo:['regiones','chifa','nuevo'],regiones:['criollo','chifa'],chifa:['criollo','regiones'],iberico:['sincarne','dieta'],conocido:['nuevo'],nuevo:['conocido'],sincarne:['mar'],mar:['sincarne'],dieta:['contundente'],ligero:['contundente'],contundente:['ligero','dieta'],sencillo:['elaborado'],elaborado:['sencillo','rapido'],rapido:['elaborado']};
 let prefs={};try{prefs=JSON.parse(localStorage.getItem('sazon.prefs')||'{}')}catch(e){}
-const prefsOf=td=>prefs[td]||[];
+const prefsOf=td=>(prefs[td]||[]).filter(k=>PREFS.some(p=>p[0]===k));
 function savePrefs(){for(const k in prefs)if(k<today()||!prefs[k].length)delete prefs[k];try{localStorage.setItem('sazon.prefs',JSON.stringify(prefs))}catch(e){}}
 const prefLbl=td=>{const ps=prefsOf(td);return ps.length?ps.map(k=>PREFS.find(x=>x[0]===k)[1].split(',')[0]).join(' · '):'Automático'};
 const TXT=new Map();const txtOf=x=>{let t=TXT.get(x.id);if(!t){t=norm(x.n+' '+x.ing.join(' '));TXT.set(x.id,t)}return t};
-const HEAVY=/chicharron|panceta|tocino|crema|mantequilla|queso|leche evaporada|frita|frito|manteca|chorizo|salchicha|mondongo|patita|bechamel|mayonesa/;
-const PRICY=/langostin|camaron|lomo|salmon|pulpo|pato|cordero|cabrito|concha|pecana|paiche|lenguado|corvina|mero|picanha|osobuco|asado de tira|nuez|nueces/;
+const HEAVY=/torrezno|patatera|morcilla|chicharron|panceta|tocino|crema|mantequilla|queso|leche evaporada|frita|frito|manteca|chorizo|salchicha|mondongo|patita|bechamel|mayonesa/;
+const PRICY=/iberic|jamon|secreto|presa|carrillada|perdiz|gamba|almeja|merluza|bacalao|langostin|camaron|lomo|salmon|pulpo|pato|cordero|cabrito|concha|pecana|paiche|lenguado|corvina|mero|picanha|osobuco|asado de tira|nuez|nueces/;
 const VERDE=/verdura|espinaca|zanahoria|zapallo|calabac|brocoli|ensalada|tomate|quinua|lenteja|garbanzo|vainita|judias verdes|acelga|pepino|lechuga|esparrago|berenjena/;
 const HOT=/rocoto|aji limo|\bchiles?\b|curry|gochujang|picante|charapita|guajillo|chipotle|jalapeno|sriracha/;
 // Ajuste del puntaje según preferencias; null = el plato no cumple y se descarta.
@@ -461,6 +465,14 @@ function prefAdj(x,ps,emerg){
     else if(k==='mar'){if(!['pescado','mariscos'].includes(x.p))return null}
     else if(k==='sopa'){if(x.m!=='sopa')return null}
     else if(k==='chifa'){if(!/chifa|nikkei/i.test(x.c))return null}
+    else if(k==='criollo'){if(x.d!==0||/chifa|nikkei/i.test(x.c))return null}
+    else if(k==='regiones'){if(x.d!==1)return null}
+    else if(k==='menestra'){if(/chifa|nikkei/i.test(x.c)||x.d>=3||/frejolito chino|fermentad/.test(t)&&!/lenteja|pallar|tacu/.test(t))return null;if(!/lenteja|frejol|frijol|pallar|garbanzo|arveja seca|menestra|tacu/.test(t))return null}
+    else if(k==='cuchara'){if(!['guiso','sopa'].includes(x.m)&&!/lenteja|alubia|judion|garbanzo|frijol|cocido|potaje/.test(t))return null;if(/lenteja|alubia|garbanzo|frijol|cocido/.test(t))a+=.8}
+    else if(k==='extremeno'){if(!/extreme/i.test(x.c)||/colombian/i.test(x.c))return null}
+    else if(k==='colombiano'){if(!/colombian/i.test(x.c))return null}
+    else if(k==='iberico'){if(!/iberic|chorizo|patatera|jamon|torrezno|morcilla|panceta|lomo de cerdo|secreto|presa/.test(t))return null}
+    else if(k==='brasa'){if(!['plancha','parrilla'].includes(x.m)&&!/plancha|brasa|parrilla/.test(t))return null}
     else if(k==='fresco'){if(['crudo','frío'].includes(x.m))a+=1.6;if(/ensalada|ceviche|cebiche|tiradito|causa|solterito/.test(t))a+=1.2;if(['sopa','guiso'].includes(x.m))a-=1;if(HEAVY.test(t))a-=.6}
     else if(k==='contundente'){if(['frito','horno','guiso','arroz'].includes(x.m))a+=.8;if(HEAVY.test(t))a+=.8;if(['res','cerdo'].includes(x.p))a+=.5;if(['sopa','crudo','frío','vapor'].includes(x.m))a-=1.2}
     else if(k==='sencillo'){if(x.dif>1)return null;if(x.ing.length<=9)a+=.8}
